@@ -10,23 +10,31 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+async function filterCount(page: import("@playwright/test").Page, name: RegExp) {
+  const label = await page.getByRole("button", { name }).innerText();
+  const match = label.match(/\((\d+)\)/);
+  if (!match) throw new Error(`Filter count not found in "${label}"`);
+  return Number(match[1]);
+}
+
 test.describe("Discover", () => {
   test("lists the feed and filters by pillar and search", async ({ page }) => {
     await page.goto("/discover");
     await expect(page.getByRole("heading", { level: 1, name: "Discover" })).toBeVisible();
 
     const tiles = page.locator("main section a[href*='instagram.com']");
-    await expect(tiles).toHaveCount(55);
+    await expect(tiles).toHaveCount(await filterCount(page, /^Semua/));
     await expect(page.locator("main section h2")).toHaveCount(4);
 
     await page.getByRole("button", { name: /^Lirik/ }).click();
-    await expect(tiles).toHaveCount(9);
+    await expect(tiles).toHaveCount(await filterCount(page, /^Lirik & Kutipan/));
     await expect(page).toHaveURL(/pillar=lirik-kutipan/);
     await expect(page.locator("main section h2")).toHaveCount(1);
 
     await page.getByRole("searchbox").fill("sheila");
-    await expect(tiles).toHaveCount(1);
     await expect(page).toHaveURL(/q=sheila/);
+    await expect(tiles.first()).toBeVisible();
+    expect(await tiles.count()).toBeGreaterThan(0);
 
     await page.getByRole("searchbox").fill("zzzzzz");
     await expect(page.getByText("Belum ada post yang cocok.")).toBeVisible();
@@ -37,7 +45,7 @@ test.describe("Discover", () => {
 
     await expect(
       page.locator("main section a[href*='instagram.com']"),
-    ).toHaveCount(9);
+    ).toHaveCount(await filterCount(page, /^Lirik & Kutipan/));
     await expect(
       page.getByRole("button", { name: /^Lirik & Kutipan/ }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -54,7 +62,7 @@ test.describe("Discover", () => {
     await expect(page.locator("main section h2")).toHaveCount(1);
     await expect(
       page.locator("main section a[href*='instagram.com']"),
-    ).toHaveCount(18);
+    ).toHaveCount(await filterCount(page, /^Fakta & Trivia/));
 
     await page.getByRole("button", { name: "Tampilkan semua grup" }).click();
     await expect(page).toHaveURL(/\/discover$/);

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { allArticles } from "@/lib/articles";
 import { SITE } from "@/lib/site";
 import { storyPage } from "@/lib/story-pages";
@@ -14,6 +15,12 @@ import { storyPage } from "@/lib/story-pages";
  * the eight the home page borrows, and the pages after it carry the rest.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // A sitemap is only useful if it reflects what is published now. Rendering
+  // it at request time keeps a newly published article out of the "not in the
+  // sitemap until the next deploy" gap; the article data itself is still
+  // cached under ARTICLES_TAG, so this stays cheap.
+  await connection();
+
   const [articles, { pages: storyPages }] = await Promise.all([allArticles(), storyPage(1)]);
   const lastArticle = articles[0]?.dateISO ?? new Date().toISOString().slice(0, 10);
 
