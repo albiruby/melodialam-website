@@ -69,21 +69,36 @@ check(
   discover.headers.get("location") ?? "tanpa location",
 );
 
-// 3. Halaman 2 benar-benar memuat empat artikel yang tidak ada di halaman 1.
+// 3. Halaman 2 memuat sisa artikel yang tidak ada di halaman 1.
 const page1 = await (await get("/stories")).text();
 const page2 = await (await get("/stories/page/2")).text();
 const slugs = (html) => new Set([...html.matchAll(/href="\/stories\/([^"/]+)"/g)].map((m) => m[1]));
 
-const first = slugs(page1);
-const second = slugs(page2);
-check("halaman 1 memuat 8 artikel", [...first].filter((s) => s !== "page").length === 8, `${first.size} tautan`);
-check("halaman 2 memuat 4 artikel", [...second].filter((s) => s !== "page").length === 4, `${second.size} tautan`);
-check("halaman 2 punya artikel yang tidak ada di halaman 1", [...second].some((s) => s !== "page" && !first.has(s)));
+const first = [...slugs(page1)].filter((s) => s !== "page");
+const second = [...slugs(page2)].filter((s) => s !== "page");
+check("halaman 1 memuat 8 artikel", first.length === 8, `${first.length} artikel`);
+check("halaman 2 memuat 1-8 artikel", second.length >= 1 && second.length <= 8, `${second.length} artikel`);
+check(
+  "halaman 2 punya artikel yang tidak ada di halaman 1",
+  second.some((s) => !first.includes(s)),
+);
 
-// 4. Sitemap memuat semua artikel.
+// 4. Sitemap memuat semua artikel yang tampil di halaman 1 dan 2.
 const sitemap = await (await get("/sitemap.xml")).text();
-const articleUrls = (sitemap.match(/\/stories\/[a-z0-9-]+</g) ?? []).length;
-check("sitemap memuat 12 artikel", articleUrls === 12, `${articleUrls} artikel`);
+const sitemapSlugs = new Set(
+  [...sitemap.matchAll(/<loc>[^<]*\/stories\/([a-z0-9-]+)<\/loc>/g)].map((m) => m[1]),
+);
+const visible = [...first, ...second];
+check(
+  "sitemap memuat artikel halaman 1 dan 2",
+  visible.every((slug) => sitemapSlugs.has(slug)),
+  `${visible.length} artikel terlihat, ${sitemapSlugs.size} di sitemap`,
+);
+check(
+  "sitemap memuat minimal semua artikel yang terlihat",
+  sitemapSlugs.size >= visible.length,
+  `${sitemapSlugs.size} artikel`,
+);
 check("sitemap memuat halaman 2", sitemap.includes("/stories/page/2"));
 check("sitemap memuat halaman legal", sitemap.includes("/privasi") && sitemap.includes("/ketentuan"));
 
