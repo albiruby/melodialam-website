@@ -36,6 +36,9 @@ export interface SiteArticle extends Article {
    * Stories only carry feed photos, so a reel story is marked and held back.
    */
   mediaType: "foto" | "reel";
+  /** Intrinsic cover dimensions, when the CMS knows them. */
+  imageWidth?: number;
+  imageHeight?: number;
   /**
    * Age label computed inside the cached read ("Kemarin", "3 minggu lalu").
    * Anything 30 days or older keeps the absolute `date` label — a curated
@@ -78,6 +81,8 @@ const ARTICLE_FIELDS = /* groq */ `{
   note,
   mediaType,
   image,
+  "imageWidth": image.asset->metadata.dimensions.width,
+  "imageHeight": image.asset->metadata.dimensions.height,
   imagePath,
   body
 }`;
@@ -95,6 +100,8 @@ interface CmsArticleDoc {
   note?: string;
   mediaType?: string;
   image?: unknown;
+  imageWidth?: number;
+  imageHeight?: number;
   imagePath?: string;
   body?: unknown[];
 }
@@ -173,6 +180,8 @@ function fromCms(doc: CmsArticleDoc): BaseArticle | null {
     // A reel story is the exception to the feed-photo rule; anything the editor
     // has not marked counts as a feed photo.
     mediaType: doc.mediaType === "reel" ? ("reel" as const) : ("foto" as const),
+    imageWidth: typeof doc.imageWidth === "number" ? doc.imageWidth : undefined,
+    imageHeight: typeof doc.imageHeight === "number" ? doc.imageHeight : undefined,
     body: portableTextToParagraphs(doc.body),
     richBody: Array.isArray(doc.body) ? doc.body : undefined,
     source: "cms",
