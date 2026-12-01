@@ -26,14 +26,6 @@ export function TopNews({
 }) {
   if (!lead) return null;
 
-  // A portrait cover belongs in a portrait frame. Forcing it into the 3:2
-  // headline frame cropped faces and made the lead image work harder than it
-  // had to; the CMS dimensions let the frame follow the picture.
-  const leadIsPortrait =
-    typeof lead.imageWidth === "number" &&
-    typeof lead.imageHeight === "number" &&
-    lead.imageHeight >= lead.imageWidth;
-
   return (
     <section aria-labelledby="top-news-title">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-2 font-sans text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">
@@ -63,21 +55,13 @@ export function TopNews({
             {lead.excerpt}
           </p>
 
-          <div
-            className={`relative mt-6 w-full overflow-hidden bg-neutral-900 ${
-              leadIsPortrait ? "aspect-[4/5] max-w-xl" : "aspect-[3/2]"
-            }`}
-          >
+          <div className="relative mt-6 aspect-[3/2] w-full overflow-hidden bg-neutral-900">
             <Image
               src={lead.image}
               alt=""
               fill
               preload
-              sizes={
-                leadIsPortrait
-                  ? "(min-width: 1024px) 576px, 100vw"
-                  : "(min-width: 1360px) 907px, (min-width: 1024px) 66vw, 100vw"
-              }
+              sizes="(min-width: 1360px) 907px, (min-width: 1024px) 66vw, 100vw"
               className="editorial-img object-cover"
             />
           </div>
