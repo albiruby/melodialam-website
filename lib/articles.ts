@@ -40,6 +40,12 @@ export interface SiteArticle extends Article {
   imageWidth?: number;
   imageHeight?: number;
   /**
+   * A 3:2 crop for the Top News lead. Portrait covers keep their full frame on
+   * the article page; the home lead should not download the whole portrait
+   * just to crop it in CSS.
+   */
+  leadImage?: string;
+  /**
    * Age label computed inside the cached read ("Kemarin", "3 minggu lalu").
    * Anything 30 days or older keeps the absolute `date` label — a curated
    * archive reads better with real dates than with "2 tahun lalu".
@@ -177,6 +183,8 @@ function fromCms(doc: CmsArticleDoc): BaseArticle | null {
     // An uploaded cover wins; then the carried-over local path from the import;
     // then the shared placeholder.
     image: imageUrl(doc.image, { width: 1600 }) ?? doc.imagePath ?? PLACEHOLDER_IMAGE,
+    leadImage:
+      imageUrl(doc.image, { width: 1600, height: 1067, fit: "crop" }) ?? undefined,
     // A reel story is the exception to the feed-photo rule; anything the editor
     // has not marked counts as a feed photo.
     mediaType: doc.mediaType === "reel" ? ("reel" as const) : ("foto" as const),

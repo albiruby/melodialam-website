@@ -49,18 +49,19 @@ export const contentClient = createClient({
  */
 export function imageUrl(
   source: unknown,
-  options: { width?: number; height?: number } = {},
+  options: { width?: number; height?: number; fit?: "max" | "crop" } = {},
 ): string | null {
   if (!source) return null;
 
   try {
-    const builder = createImageUrlBuilder(contentClient)
+    let builder = createImageUrlBuilder(contentClient)
       .image(source as never)
       .auto("format")
-      .fit("max");
+      .fit(options.fit ?? "max");
 
-    if (options.width) builder.width(options.width);
-    if (options.height) builder.height(options.height);
+    // The builder is immutable: every call returns a new URL builder.
+    if (options.width) builder = builder.width(options.width);
+    if (options.height) builder = builder.height(options.height);
 
     return builder.url();
   } catch {

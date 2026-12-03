@@ -57,10 +57,11 @@ export function TopNews({
 
           <div className="relative mt-6 aspect-[3/2] w-full overflow-hidden bg-neutral-900">
             <Image
-              src={lead.image}
+              src={lead.leadImage ?? lead.image}
               alt=""
               fill
               preload
+              fetchPriority="high"
               sizes="(min-width: 1360px) 907px, (min-width: 1024px) 66vw, 100vw"
               className="editorial-img object-cover"
             />
