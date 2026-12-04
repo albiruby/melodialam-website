@@ -94,4 +94,45 @@ test.describe("Site navigation", () => {
         .getByRole("link", { name: "Stories" }),
     ).toHaveAttribute("aria-current", "page");
   });
+
+  test("minimizes the desktop masthead and reveals it on scroll up", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    const header = page.locator("header");
+    const desktopLogo = page.locator('[data-header-logo="desktop"] img');
+    const headerBox = async () => header.boundingBox();
+    const desktopLogoWidth = async () => Math.round((await desktopLogo.boundingBox())?.width ?? 0);
+
+    // The reference masthead: one card, 140px tall, with the 300px lockup.
+    await expect.poll(async () => Math.round((await headerBox())?.height ?? 0)).toBe(140);
+    await expect.poll(desktopLogoWidth).toBe(300);
+
+    // Just below the top: the same card shrinks to 84px and the lockup moves
+    // to the centre.
+    await page.evaluate(() => window.scrollTo(0, 50));
+    await expect.poll(async () => Math.round((await headerBox())?.height ?? 0)).toBe(84);
+    await expect.poll(desktopLogoWidth).toBe(300);
+    const centredLogo = await desktopLogo.boundingBox();
+    expect(centredLogo).not.toBeNull();
+    if (centredLogo) {
+      expect(Math.abs(centredLogo.x + centredLogo.width / 2 - 720)).toBeLessThan(2);
+    }
+
+    // Further down: the card gets out of the way instead of covering the story.
+    await page.evaluate(() => window.scrollTo(0, 180));
+    await expect.poll(async () => Math.round((await headerBox())?.y ?? 0)).toBeLessThan(-40);
+    await page.evaluate(() => window.scrollTo(0, 520));
+    await expect.poll(async () => Math.round((await headerBox())?.y ?? 0)).toBeLessThan(-40);
+
+    // Up: the compact card reveals itself again.
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await expect.poll(async () => Math.round((await headerBox())?.y ?? 0)).toBe(0);
+    await expect.poll(async () => Math.round((await headerBox())?.height ?? 0)).toBe(84);
+
+    // Back at the top: the full masthead returns.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(async () => Math.round((await headerBox())?.height ?? 0)).toBe(140);
+    await expect.poll(desktopLogoWidth).toBe(300);
+  });
 });
