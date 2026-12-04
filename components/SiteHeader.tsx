@@ -12,10 +12,11 @@ import { ArrowUpRightIcon, CloseIcon, MenuIcon, SectionIcon } from "./NavIcons";
 /**
  * The site chrome.
  *
- * Desktop is the full-width navbar: the lockup on the left, the five desks and
- * Submit on the right. It sits in the document flow, so it scrolls away with
- * the page and never covers the story. Below 1280px the same desks move to a
- * fixed bottom bar, and the full taxonomy lives in the drawer.
+ * Desktop starts with the full-width navbar in the document flow: the lockup
+ * left, the five desks and Submit right. Once it has scrolled away, a fixed
+ * full-width bar takes over with the lockup centred, a hamburger on the left
+ * and Submit on the right — the Exclaim pattern. Below 1280px the same desks
+ * move to a fixed bottom bar, and the full taxonomy lives in the drawer.
  */
 
 /** Pages that do not deserve a primary slot, but belong in the drawer. */
@@ -52,6 +53,7 @@ const CHANNELS = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [compact, setCompact] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -65,8 +67,28 @@ export function SiteHeader() {
     setDrawerOpen(false);
   }, [pathname]);
 
-  // The drawer is a mobile pattern. Resizing to desktop leaves no trigger, so
-  // close it rather than leave the body scroll-locked behind an invisible panel.
+  // Exclaim's pattern: the full navbar sits in the flow at the top. Once it has
+  // scrolled away, a full-width compact bar takes over, fixed to the viewport.
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setCompact(window.scrollY > 80);
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    update();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  // The drawer is a mobile pattern, but the compact desktop bar has a menu
+  // button too. A resize to desktop should not leave it stranded.
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1280px)");
     const closeOnDesktop = () => {
@@ -162,7 +184,11 @@ export function SiteHeader() {
         </div>
 
         {/* Desktop: lockup left, desks and Submit right, one 80px row. */}
-        <div className="mx-auto hidden h-20 max-w-[1360px] items-center justify-between px-4 sm:px-8 xl:flex">
+        <div
+          aria-hidden={compact}
+          inert={compact}
+          className="mx-auto hidden h-20 max-w-[1360px] items-center justify-between px-4 sm:px-8 xl:flex"
+        >
           <Link href="/" data-header-logo="desktop" className="group inline-flex items-center">
             <MelodiAlamLockup
               width={300}
@@ -195,9 +221,42 @@ export function SiteHeader() {
         </div>
       </header>
 
-      {/* Drawer: opened from the mobile masthead. */}
+      {/* Exclaim-style compact bar: full width, fixed once the full navbar has
+          scrolled away. Hamburger left, lockup centred, Submit right. */}
       <div
-        className={`fixed inset-0 z-[80] xl:hidden ${drawerOpen ? "" : "pointer-events-none"}`}
+        aria-hidden={!compact}
+        inert={!compact}
+        className={`fixed inset-x-0 top-0 z-40 hidden border-b border-rule bg-white shadow-[0_8px_24px_rgba(13,13,13,0.08)] transition-transform duration-[260ms] ease-out motion-reduce:transition-none xl:block ${
+          compact ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
+        <div className="relative mx-auto flex h-[72px] max-w-[1360px] items-center justify-between px-4 sm:px-8">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-expanded={drawerOpen}
+            aria-controls="site-menu"
+            aria-label="Buka menu"
+            className="flex h-10 w-10 items-center justify-center text-ink transition-colors duration-300 hover:text-forest"
+          >
+            <MenuIcon className="h-6 w-6" />
+          </button>
+
+          <Link
+            href="/"
+            data-header-logo="compact"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          >
+            <MelodiAlamLockup width={300} sizes="300px" className="h-auto w-[300px]" />
+          </Link>
+
+          <SubmitLink />
+        </div>
+      </div>
+
+      {/* Drawer: opened from the mobile masthead or the compact desktop bar. */}
+      <div
+        className={`fixed inset-0 z-[80] ${drawerOpen ? "" : "pointer-events-none"}`}
         aria-hidden={!drawerOpen}
       >
         <button

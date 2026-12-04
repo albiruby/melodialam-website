@@ -95,31 +95,53 @@ test.describe("Site navigation", () => {
     ).toHaveAttribute("aria-current", "page");
   });
 
-  test("keeps the desktop navbar full-width and out of the story on scroll", async ({ page }) => {
+  test("shows the full navbar at the top and the compact centered bar after scroll", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
     const header = page.locator("header");
     const desktopLogo = page.locator('[data-header-logo="desktop"] img');
+    const compactLogo = page.locator('[data-header-logo="compact"] img');
     const headerBox = async () => header.boundingBox();
-    const desktopLogoWidth = async () => Math.round((await desktopLogo.boundingBox())?.width ?? 0);
 
     // The first version: a full-width 81px navbar with the 300px lockup.
     await expect.poll(async () => Math.round((await headerBox())?.height ?? 0)).toBe(81);
     await expect.poll(async () => Math.round((await headerBox())?.width ?? 0)).toBeGreaterThan(1200);
-    await expect.poll(desktopLogoWidth).toBe(300);
-
-    // It is in the document flow, not fixed or sticky, so it cannot cover the
-    // article once the reader scrolls.
+    await expect.poll(async () => Math.round((await desktopLogo.boundingBox())?.width ?? 0)).toBe(300);
     await expect
       .poll(() => page.evaluate(() => getComputedStyle(document.querySelector("header")!).position))
       .toBe("static");
 
-    await page.evaluate(() => window.scrollTo(0, 600));
-    await expect.poll(async () => Math.round((await headerBox())?.y ?? 0)).toBeLessThan(-500);
+    // At the top the compact bar is still translated above the viewport.
+    await expect.poll(async () => Math.round((await compactLogo.boundingBox())?.y ?? 0)).toBeLessThan(0);
 
+    // Once the full navbar has scrolled away, the compact bar takes over:
+    // hamburger left, 300px lockup centred, Submit right.
+    await page.evaluate(() => window.scrollTo(0, 180));
+    await expect.poll(async () => Math.round((await headerBox())?.y ?? 0)).toBeLessThan(-150);
+    await expect.poll(async () => Math.round((await compactLogo.boundingBox())?.y ?? 0)).toBeGreaterThan(0);
+    await expect.poll(async () => Math.round((await compactLogo.boundingBox())?.width ?? 0)).toBe(300);
+    await expect
+      .poll(async () => {
+        const box = await compactLogo.boundingBox();
+        return box ? Math.abs(box.x + box.width / 2 - 720) : 999;
+      })
+      .toBeLessThan(2);
+
+    // Exclaim keeps it pinned while scrolling down.
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect.poll(async () => Math.round((await compactLogo.boundingBox())?.y ?? 0)).toBeGreaterThan(0);
+
+    // Back at the top: the full navbar returns and the compact bar retracts.
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(async () => Math.round((await headerBox())?.y ?? 0)).toBe(0);
-    await expect.poll(desktopLogoWidth).toBe(300);
+    await expect.poll(async () => Math.round((await compactLogo.boundingBox())?.y ?? 0)).toBeLessThan(0);
+
+    // The compact hamburger opens the same drawer.
+    await page.evaluate(() => window.scrollTo(0, 180));
+    await page.waitForTimeout(400);
+    await page.getByRole("button", { name: "Buka menu" }).click();
+    await expect(page.getByRole("dialog", { name: "Menu utama" })).toBeVisible();
+    await page.keyboard.press("Escape");
   });
 });
