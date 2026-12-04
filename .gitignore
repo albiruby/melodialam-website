@@ -14,6 +14,8 @@
 /coverage
 /test-results
 /playwright-report
+# Local QA screenshots (see AGENTS.md)
+/screenshoots an/
 /blob-report
 
 # next.js

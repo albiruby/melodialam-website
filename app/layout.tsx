@@ -146,6 +146,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {children}
           </main>
           <SiteFooter settings={settings} />
+          {/* The mobile bottom bar is fixed, so the last of the footer needs a
+              matching spacer to stay reachable above it. */}
+          <div
+            aria-hidden
+            className="h-[calc(3.5rem+env(safe-area-inset-bottom)+1px)] xl:hidden"
+          />
           <WelcomeModal />
         </MotionRoot>
         {/* Cookieless page views, from Vercel. Nothing is shown until Web
