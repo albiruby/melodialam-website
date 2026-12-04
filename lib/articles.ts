@@ -83,6 +83,7 @@ const ARTICLE_FIELDS = /* groq */ `{
   title,
   category,
   date,
+  author,
   excerpt,
   note,
   mediaType,
@@ -102,6 +103,7 @@ interface CmsArticleDoc {
   title?: string;
   category?: string;
   date?: string;
+  author?: string;
   excerpt?: string;
   note?: string;
   mediaType?: string;
@@ -176,6 +178,7 @@ function fromCms(doc: CmsArticleDoc): BaseArticle | null {
     category: isArticleCategory(doc.category) ? doc.category : "Fakta Musik",
     date: iso ? formatDate(iso) : "",
     dateISO: iso,
+    author: typeof doc.author === "string" && doc.author.trim() ? doc.author.trim() : undefined,
     excerpt: typeof doc.excerpt === "string" ? doc.excerpt : "",
     // Empty in the Studio means "not filled in", so the curtain falls back to
     // the excerpt instead of rendering a blank panel.

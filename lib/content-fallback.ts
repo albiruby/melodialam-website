@@ -41,6 +41,11 @@ export interface Article {
   date: string;
   dateISO: string;
   excerpt: string;
+  /**
+   * Byline. The CMS carries it; the static fallback omits it and the UI falls
+   * back to the editorial desk.
+   */
+  author?: string;
   /** Teaser for the green hover curtain; `excerpt` is used when absent. */
   note?: string;
   image: string;
