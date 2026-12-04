@@ -141,11 +141,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main
             id="main"
             tabIndex={-1}
-            className="mx-auto max-w-[1360px] space-y-20 px-4 py-10 sm:px-8"
+            className="mx-auto max-w-[1360px] scroll-mt-20 space-y-20 px-4 py-10 sm:px-8"
           >
             {children}
           </main>
           <SiteFooter settings={settings} />
+          {/* The mobile bottom bar is fixed, so the last of the footer needs a
+              matching spacer to stay reachable above it. */}
+          <div
+            aria-hidden
+            className="h-[calc(3.5rem+env(safe-area-inset-bottom)+1px)] xl:hidden"
+          />
           <WelcomeModal />
         </MotionRoot>
         {/* Cookieless page views, from Vercel. Nothing is shown until Web
