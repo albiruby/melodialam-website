@@ -36,6 +36,7 @@ export async function generateMetadata(props: PageProps<"/stories/[slug]">): Pro
   if (!article) return {};
 
   const path = `/stories/${article.slug}`;
+  const author = article.author ?? "Redaksi Melodi Alam";
 
   return {
     title: article.title,
@@ -50,6 +51,7 @@ export async function generateMetadata(props: PageProps<"/stories/[slug]">): Pro
       // card. Pointing at the 4:5 cover here would only hand the timeline a
       // crop of it.
       type: "article",
+      authors: [author],
       publishedTime: article.dateISO,
       url: path,
     },
@@ -70,6 +72,18 @@ export default async function ArticlePage(props: PageProps<"/stories/[slug]">) {
   const fallbacks = [...sameDesk, ...otherDesks].slice(0, 3);
 
   const url = `${SITE.url}/stories/${article.slug}`;
+  const author = article.author ?? "Redaksi Melodi Alam";
+
+  /**
+   * A named person is a `Person`; the editorial desk is an `Organization`.
+   * Marking a team as a person would be a false claim in the structured data,
+   * and marking a person as an organization throws away the E-E-A-T signal the
+   * byline exists for.
+   */
+  const isDesk = /^redaksi\b/i.test(author) || /\btim redaksi\b/i.test(author);
+  const authorNode = isDesk
+    ? { "@type": "Organization", name: author }
+    : { "@type": "Person", name: author };
 
   const jsonLd = jsonLdScript({
     "@context": "https://schema.org",
@@ -82,7 +96,7 @@ export default async function ArticlePage(props: PageProps<"/stories/[slug]">) {
         image: [article.image.startsWith("http") ? article.image : `${SITE.url}${article.image}`],
         datePublished: article.dateISO,
         articleSection: CATEGORY_LABELS[article.category],
-        author: { "@type": "Organization", name: "Tim Redaksi Melodi Alam" },
+        author: authorNode,
         publisher: {
           "@type": "Organization",
           name: SITE.name,
@@ -125,7 +139,7 @@ export default async function ArticlePage(props: PageProps<"/stories/[slug]">) {
             <span aria-hidden className="hidden sm:inline">
               ·
             </span>
-            <span>Oleh Redaksi Melodi Alam</span>
+            <span>Oleh {author}</span>
           </div>
 
           <h1 className="mt-6 font-display text-[clamp(2.25rem,4vw,3.75rem)] font-black uppercase leading-[0.95] tracking-[-0.03em] text-balance">
