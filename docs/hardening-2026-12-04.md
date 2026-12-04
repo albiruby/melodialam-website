@@ -64,10 +64,14 @@ allow-list) terlihat di runtime log Vercel, bukan hilang diam-diam.
    terjangkau.
 3. **Error tracking.** Belum ada Sentry atau layanan setara. Log runtime Vercel
    tetap tersedia, tetapi tidak ada alerting.
-4. **Backup terjadwal + uji restore.** `npm run backup` mengekspor dokumen
-   `production` dan `submissions` ke `backups/<tanggal>/`. Ekspor ini belum
-   menyertakan berkas aset, dan penjadwalan/penyimpanan di luar mesin masih
-   manual.
+4. **Backup terjadwal + uji restore.** `npm run backup` sekarang memakai
+   `sanity datasets export`, jadi tarball berisi dokumen **dan** berkas aset.
+   Backup 4 Desember 2026: `production.tar.gz` 15,2 MB (116 dokumen, 105 gambar)
+   dan `submissions.tar.gz` 4 dokumen. Validasi arsip: 0 baris NDJSON rusak dan
+   105/105 gambar ada. Import ke dataset sementara belum bisa dijalankan karena
+   kuota dataset akun Sanity sudah penuh (`production` + `submissions`); perlu
+   naikkan plan atau pakai jendela maintenance. Penjadwalan dan pemindahan ke
+   penyimpanan luar mesin masih manual.
 5. **P0 yang belum ditutup.** Dataset `submissions` masih perlu dijadikan
    privat di Sanity Console, audio demo perlu dipindah ke Blob privat dengan
    signed URL, dan domain `melodialam.id` perlu didaftarkan.
