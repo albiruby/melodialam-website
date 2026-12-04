@@ -95,7 +95,7 @@ test.describe("Site navigation", () => {
     ).toHaveAttribute("aria-current", "page");
   });
 
-  test("minimizes the desktop masthead and reveals it on scroll up", async ({ page }) => {
+  test("keeps the desktop navbar full-width and out of the story on scroll", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
@@ -104,35 +104,22 @@ test.describe("Site navigation", () => {
     const headerBox = async () => header.boundingBox();
     const desktopLogoWidth = async () => Math.round((await desktopLogo.boundingBox())?.width ?? 0);
 
-    // The reference masthead: one card, 140px tall, with the 300px lockup.
-    await expect.poll(async () => Math.round((await headerBox())?.height ?? 0)).toBe(140);
+    // The first version: a full-width 81px navbar with the 300px lockup.
+    await expect.poll(async () => Math.round((await headerBox())?.height ?? 0)).toBe(81);
+    await expect.poll(async () => Math.round((await headerBox())?.width ?? 0)).toBeGreaterThan(1200);
     await expect.poll(desktopLogoWidth).toBe(300);
 
-    // Just below the top: the same card shrinks to 84px and the lockup moves
-    // to the centre.
-    await page.evaluate(() => window.scrollTo(0, 50));
-    await expect.poll(async () => Math.round((await headerBox())?.height ?? 0)).toBe(84);
-    await expect.poll(desktopLogoWidth).toBe(300);
-    const centredLogo = await desktopLogo.boundingBox();
-    expect(centredLogo).not.toBeNull();
-    if (centredLogo) {
-      expect(Math.abs(centredLogo.x + centredLogo.width / 2 - 720)).toBeLessThan(2);
-    }
+    // It is in the document flow, not fixed or sticky, so it cannot cover the
+    // article once the reader scrolls.
+    await expect
+      .poll(() => page.evaluate(() => getComputedStyle(document.querySelector("header")!).position))
+      .toBe("static");
 
-    // Further down: the card gets out of the way instead of covering the story.
-    await page.evaluate(() => window.scrollTo(0, 180));
-    await expect.poll(async () => Math.round((await headerBox())?.y ?? 0)).toBeLessThan(-40);
-    await page.evaluate(() => window.scrollTo(0, 520));
-    await expect.poll(async () => Math.round((await headerBox())?.y ?? 0)).toBeLessThan(-40);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect.poll(async () => Math.round((await headerBox())?.y ?? 0)).toBeLessThan(-500);
 
-    // Up: the compact card reveals itself again.
-    await page.evaluate(() => window.scrollTo(0, 300));
-    await expect.poll(async () => Math.round((await headerBox())?.y ?? 0)).toBe(0);
-    await expect.poll(async () => Math.round((await headerBox())?.height ?? 0)).toBe(84);
-
-    // Back at the top: the full masthead returns.
     await page.evaluate(() => window.scrollTo(0, 0));
-    await expect.poll(async () => Math.round((await headerBox())?.height ?? 0)).toBe(140);
+    await expect.poll(async () => Math.round((await headerBox())?.y ?? 0)).toBe(0);
     await expect.poll(desktopLogoWidth).toBe(300);
   });
 });

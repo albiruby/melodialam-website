@@ -12,11 +12,10 @@ import { ArrowUpRightIcon, CloseIcon, MenuIcon, SectionIcon } from "./NavIcons";
 /**
  * The site chrome.
  *
- * Desktop starts with a floating white card: the lockup on the first row and
- * the five desks plus Submit on the second. Scrolling down shrinks the card to
- * one 72px row, slides the lockup to the centre and then gets the card out of
- * the way; scrolling up brings the compact card back. Below 1280px the same
- * desks move to a fixed bottom bar, and the full taxonomy lives in the drawer.
+ * Desktop is the full-width navbar: the lockup on the left, the five desks and
+ * Submit on the right. It sits in the document flow, so it scrolls away with
+ * the page and never covers the story. Below 1280px the same desks move to a
+ * fixed bottom bar, and the full taxonomy lives in the drawer.
  */
 
 /** Pages that do not deserve a primary slot, but belong in the drawer. */
@@ -50,22 +49,9 @@ const CHANNELS = [
   },
 ];
 
-/**
- * Desktop header states:
- * - `full`    the editorial masthead at the top of the page
- * - `compact` the slim sticky bar after scrolling down
- * - `hidden`  the slim bar translated away while scrolling down
- *
- * Scrolling up from `hidden` returns to `compact`, so the header reveals
- * itself without forcing the reader back to the top.
- */
-type DesktopHeaderMode = "full" | "compact" | "hidden";
-
 export function SiteHeader() {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [desktopMode, setDesktopMode] = useState<DesktopHeaderMode>("full");
-  const [isDesktop, setIsDesktop] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -81,68 +67,13 @@ export function SiteHeader() {
 
   // The drawer is a mobile pattern. Resizing to desktop leaves no trigger, so
   // close it rather than leave the body scroll-locked behind an invisible panel.
-  // The same query keeps the desktop-only header state honest for `inert`.
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1280px)");
-    const sync = () => {
-      setIsDesktop(desktop.matches);
+    const closeOnDesktop = () => {
       if (desktop.matches) setDrawerOpen(false);
     };
-    sync();
-    desktop.addEventListener("change", sync);
-    return () => desktop.removeEventListener("change", sync);
-  }, []);
-
-  /**
-   * Minimise on the way down, reveal on the way up.
-   *
-   * A threshold keeps the header from twitching on trackpad noise: a change of
-   * less than 4px is ignored. The first 80px shrink the masthead; past that the
-   * card slides away so the article owns the viewport. Scrolling up brings the
-   * slim card back, with the lockup centred.
-   */
-  useEffect(() => {
-    let frame = 0;
-    let lastY = 0;
-    let lastMode: DesktopHeaderMode = "full";
-
-    const apply = (mode: DesktopHeaderMode) => {
-      if (mode === lastMode) return;
-      lastMode = mode;
-      setDesktopMode(mode);
-    };
-
-    const update = () => {
-      frame = 0;
-      const y = window.scrollY;
-      const delta = y - lastY;
-      lastY = y;
-
-      if (y <= 24) {
-        apply("full");
-        return;
-      }
-      if (Math.abs(delta) < 4) return;
-
-      if (delta > 0) {
-        apply(y > 80 ? "hidden" : "compact");
-      } else {
-        apply("compact");
-      }
-    };
-
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(update);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    update();
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
 
   // While open: focus moves into the panel, Tab cycles inside it, Escape closes,
@@ -199,20 +130,15 @@ export function SiteHeader() {
   const closeDrawer = () => setDrawerOpen(false);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
-  const compactHeader = desktopMode !== "full";
-  const headerHidden = desktopMode === "hidden";
 
   return (
     <>
-      <header
-        aria-hidden={isDesktop && headerHidden}
-        inert={isDesktop && headerHidden}
-        className={`sticky top-0 z-40 bg-paper/95 backdrop-blur-md transition-[height,translate] duration-[260ms] ease-out motion-reduce:transition-none xl:fixed xl:inset-x-0 xl:top-0 xl:backdrop-blur-none ${
-          compactHeader ? "xl:h-[84px] xl:bg-paper" : "xl:h-[140px] xl:bg-paper"
-        } ${headerHidden ? "xl:-translate-y-full" : "xl:translate-y-0"}`}
-      >
+      {/* Desktop: a full-width navbar in the document flow, exactly like the
+          first version. It scrolls away with the page, so it never covers the
+          story. Below 1280px the same header becomes the sticky mobile bar. */}
+      <header className="sticky top-0 z-40 border-b border-rule bg-paper/95 backdrop-blur-md xl:static xl:bg-white xl:backdrop-blur-none">
         {/* Mobile: the compact masthead plus the drawer trigger. */}
-        <div className="mx-auto flex h-full max-w-[1360px] items-center justify-between gap-4 border-b border-rule px-4 py-3 sm:px-8 xl:hidden">
+        <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-3 sm:px-8 xl:hidden">
           <Link href="/" data-header-logo="mobile" className="group inline-flex items-center">
             <MelodiAlamLockup
               width={300}
@@ -235,77 +161,43 @@ export function SiteHeader() {
           </button>
         </div>
 
-        {/* Desktop, at the top: two white blocks, the lower one inset like the
-            reference. The top row carries the lockup and the submit CTA; the
-            navigation row sits beneath it and narrower. */}
-        {/* Desktop: one white card. At rest it is 128px tall with the lockup
-            left and the desk row beneath; on scroll the same card shrinks to
-            72px and the lockup slides to the centre. */}
-        <div className="absolute inset-x-0 top-0 hidden xl:block">
-          <div className="mx-auto max-w-[1360px] px-4 pt-3 sm:px-8">
-            <div
-              className={`relative mx-auto max-w-[1240px] overflow-hidden border border-rule bg-white shadow-[0_18px_50px_rgba(13,13,13,0.08)] transition-[height] duration-[260ms] ease-out ${
-                compactHeader ? "h-[72px]" : "h-[128px]"
-              }`}
+        {/* Desktop: lockup left, desks and Submit right, one 80px row. */}
+        <div className="mx-auto hidden h-20 max-w-[1360px] items-center justify-between px-4 sm:px-8 xl:flex">
+          <Link href="/" data-header-logo="desktop" className="group inline-flex items-center">
+            <MelodiAlamLockup
+              width={300}
+              sizes="300px"
+              className="h-auto w-[300px] transition-[width,scale] duration-300 ease-out motion-reduce:transition-none group-hover:scale-[1.02]"
+              eager
+            />
+          </Link>
+
+          <div className="flex items-center gap-8">
+            <nav
+              aria-label="Navigasi utama"
+              className="flex items-center gap-8 text-[13px] font-semibold uppercase tracking-wider"
             >
-              <Link
-                href="/"
-                data-header-logo="desktop"
-                className={`absolute top-1/2 -translate-y-1/2 transition-[left,translate] duration-[260ms] ease-out ${
-                  compactHeader ? "left-1/2 -translate-x-1/2" : "left-5"
-                }`}
-              >
-                <MelodiAlamLockup width={300} sizes="300px" className="h-auto w-[300px]" eager />
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                aria-expanded={drawerOpen}
-                aria-controls="site-menu"
-                aria-label="Buka menu"
-                aria-hidden={!compactHeader}
-                inert={!compactHeader}
-                className={`absolute left-5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center text-ink transition-[opacity,color] duration-[260ms] ease-out hover:text-forest ${
-                  compactHeader ? "opacity-100" : "pointer-events-none opacity-0"
-                }`}
-              >
-                <MenuIcon className="h-6 w-6" />
-              </button>
-
-              <nav
-                aria-label="Navigasi utama"
-                aria-hidden={compactHeader}
-                inert={compactHeader}
-                className={`absolute inset-x-0 bottom-0 flex h-11 items-center justify-between gap-4 px-5 text-[13px] font-semibold uppercase tracking-wider transition-opacity duration-[260ms] ease-out ${
-                  compactHeader ? "pointer-events-none opacity-0" : "opacity-100"
-                }`}
-              >
-                {PRIMARY_NAV.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={isActive(item.href) ? "page" : undefined}
-                    className={`nav-link-anim transition-colors hover:text-forest ${
-                      isActive(item.href) ? "text-forest" : ""
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-                <SubmitLink />
-              </nav>
-            </div>
+              {PRIMARY_NAV.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
+                  className={`nav-link-anim transition-colors hover:text-forest ${
+                    isActive(item.href) ? "text-forest" : ""
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <SubmitLink />
           </div>
         </div>
       </header>
 
-      {/* The desktop header is fixed; this reserves the full masthead height. */}
-      <div aria-hidden className="hidden h-[140px] xl:block" />
-
-      {/* Drawer: opened from the mobile masthead or the desktop compact bar. */}
+      {/* Drawer: opened from the mobile masthead. */}
       <div
-        className={`fixed inset-0 z-[80] ${drawerOpen ? "" : "pointer-events-none"}`}
+        className={`fixed inset-0 z-[80] xl:hidden ${drawerOpen ? "" : "pointer-events-none"}`}
         aria-hidden={!drawerOpen}
       >
         <button
