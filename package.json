@@ -19,9 +19,9 @@
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
-    "@portabletext/react": "^8.0.1",
-    "@sanity/client": "^8.11.0",
-    "@sanity/image-url": "^2.1.1",
+    "@portabletext/react": "^8.0.2",
+    "@sanity/client": "^8.17.0",
+    "@sanity/image-url": "^2.2.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^2.8.2",
     "motion": "^14.6.0",
