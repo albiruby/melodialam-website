@@ -79,7 +79,17 @@ test.describe("Discover", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/discover");
 
+    // Measure after the fonts and the first two covers have settled. Measuring
+    // on `load` alone lets a font swap or a late image change the card height
+    // between the two boundingBox() calls, which made this check flaky. Only
+    // the first two tiles are awaited: images further down are lazy and would
+    // never report `complete` before they scroll into view.
+    await page.evaluate(() => document.fonts.ready);
+
     const tiles = page.locator("main section a[href*='instagram.com']");
+    await expect(tiles.nth(0).locator("img")).toHaveJSProperty("complete", true);
+    await expect(tiles.nth(1).locator("img")).toHaveJSProperty("complete", true);
+
     const first = await tiles.nth(0).boundingBox();
     const second = await tiles.nth(1).boundingBox();
 
