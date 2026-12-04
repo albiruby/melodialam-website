@@ -3,6 +3,21 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV === "development";
 
 /**
+ * Where CSP violation reports are posted.
+ *
+ * `report-uri` accepts a relative path, so it works on any host. The modern
+ * `Reporting-Endpoints` header requires an absolute URL, which is why the
+ * origin is resolved here at build time. Vercel supplies
+ * `NEXT_PUBLIC_SITE_URL`; the literal is the deployed origin until the domain
+ * is attached.
+ */
+const SITE_ORIGIN = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://melodialam-website.vercel.app"
+).replace(/\/+$/, "");
+const CSP_REPORT_PATH = "/api/csp-report";
+const CSP_REPORT_URL = `${SITE_ORIGIN}${CSP_REPORT_PATH}`;
+
+/**
  * Content Security Policy, enforced.
  *
  * What it buys: a page that somehow gets an injected `<img>` or `fetch()` cannot
@@ -42,6 +57,10 @@ const CSP = [
   "connect-src 'self' https://*.api.sanity.io https://*.apicdn.sanity.io wss://*.api.sanity.io https://vercel.com https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com https://*.vercel-insights.com",
   "worker-src 'self' blob:",
   "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
+  // Modern browsers use the Reporting API group; the rest fall back to
+  // report-uri. Both land in the same bounded handler.
+  "report-to csp-endpoint",
+  `report-uri ${CSP_REPORT_PATH}`,
 ].join("; ");
 
 const nextConfig: NextConfig = {
@@ -71,6 +90,8 @@ const nextConfig: NextConfig = {
     return [
       /** The section shipped as `/kurasi`; old links keep working. */
       { source: "/kurasi", destination: "/discover", permanent: true },
+      /** RFC 9116 puts the file under /.well-known; the root path is a courtesy. */
+      { source: "/security.txt", destination: "/.well-known/security.txt", permanent: true },
     ];
   },
 
@@ -92,6 +113,7 @@ const nextConfig: NextConfig = {
             value: "max-age=63072000; includeSubDomains; preload",
           },
           { key: "Content-Security-Policy", value: CSP },
+          { key: "Reporting-Endpoints", value: `csp-endpoint="${CSP_REPORT_URL}"` },
         ],
       },
       {

@@ -114,5 +114,60 @@ check(
 const health = await (await get("/api/health")).json();
 check("Sanity terjangkau", health.ok === true, JSON.stringify(health));
 
+// 7. Kontak keamanan dan pelaporan CSP.
+const security = await get("/.well-known/security.txt");
+const securityBody = await security.text();
+check("/.well-known/security.txt → 200", security.status === 200, `status ${security.status}`);
+check(
+  "security.txt bertipe teks biasa",
+  (security.headers.get("content-type") ?? "").startsWith("text/plain"),
+  security.headers.get("content-type") ?? "tanpa content-type",
+);
+check("security.txt punya Contact: mailto", /^Contact:\s*mailto:/m.test(securityBody));
+check("security.txt punya Canonical", /^Canonical:\s*https:\/\//m.test(securityBody));
+const expires = securityBody.match(/^Expires:\s*(.+)$/m)?.[1]?.trim();
+check(
+  "security.txt belum kedaluwarsa",
+  Boolean(expires) && Date.parse(expires) > Date.now(),
+  expires ?? "tanpa Expires",
+);
+
+const securityRoot = await get("/security.txt");
+check("/security.txt → 308", securityRoot.status === 308, `status ${securityRoot.status}`);
+check(
+  "/security.txt mengarah ke /.well-known/security.txt",
+  (securityRoot.headers.get("location") ?? "") === "/.well-known/security.txt",
+  securityRoot.headers.get("location") ?? "tanpa location",
+);
+
+const home = await get("/");
+const csp = home.headers.get("content-security-policy") ?? "";
+check("CSP punya report-uri", csp.includes("report-uri /api/csp-report"));
+check("CSP punya report-to csp-endpoint", csp.includes("report-to csp-endpoint"));
+check(
+  "Reporting-Endpoints menunjuk /api/csp-report",
+  (home.headers.get("reporting-endpoints") ?? "").includes("/api/csp-report"),
+  home.headers.get("reporting-endpoints") ?? "tanpa header",
+);
+
+const accepted = await fetch(base + "/api/csp-report", {
+  method: "POST",
+  headers: { "content-type": "application/csp-report" },
+  body: JSON.stringify({
+    "csp-report": {
+      "violated-directive": "img-src",
+      "blocked-uri": "https://example.com/gambar.png?token=uji",
+    },
+  }),
+});
+check("/api/csp-report menerima laporan → 204", accepted.status === 204, `status ${accepted.status}`);
+
+const rejected = await fetch(base + "/api/csp-report", {
+  method: "POST",
+  headers: { "content-type": "application/csp-report" },
+  body: "bukan json",
+});
+check("/api/csp-report menolak body rusak → 400", rejected.status === 400, `status ${rejected.status}`);
+
 console.log(failed ? `\n${failed} pemeriksaan gagal.` : "\nSemua pemeriksaan lulus.");
 process.exit(failed ? 1 : 0);

@@ -154,6 +154,21 @@ export default async function PrivacyPage() {
           </p>
         </section>
 
+        <section className="space-y-3" id="keamanan">
+          <h2 className="text-xl font-bold tracking-tight text-ink">
+            8. Melaporkan masalah keamanan
+          </h2>
+          <p>
+            Kalau kamu menemukan celah keamanan di situs ini, kirim laporan ke{" "}
+            <a href={`mailto:${settings.contactEmail}`} className="underline hover:text-forest">
+              {settings.contactEmail}
+            </a>{" "}
+            dengan langkah reproduksi dan dampaknya. Jangan menguji dengan data orang
+            lain, menyerang layanan, atau mengunduh data yang bukan milikmu. Kami
+            membaca setiap laporan dan akan mengonfirmasi penerimaannya.
+          </p>
+        </section>
+
         <p className="border-t border-ink pt-6 text-xs text-neutral-600">
           Halaman ini bukan nasihat hukum. Ia menjelaskan praktik situs ini; sebelum
           dipakai untuk keperluan formal, mintakan peninjauan ke penasihat hukum.
