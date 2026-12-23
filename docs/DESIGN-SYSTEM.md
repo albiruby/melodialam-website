@@ -342,7 +342,7 @@ pola yang bisa dipasang kembali.
 | Aspek | Nilai |
 |---|---|
 | Bingkai halaman | utility `page-shell`: maksimum `1440px`, padding `clamp(16px, 5vw, 72px)` |
-| Pita penuh | `.full-bleed` di dalam `<main>` melepas bingkai; tiap pita memasang `page-shell` sendiri |
+| Pita penuh | `<main>` tidak punya bingkai; tiap pita memasang `page-shell` sendiri |
 | Jarak antar-seksi | `space-y-20` di `<main>` |
 | Breakpoint yang dipakai | `sm` 640, `md` 768, `lg` 1024 (Tailwind bawaan) |
 | Terbaru di beranda | `lg:grid-cols-[7fr_5fr]`: satu cerita besar, satu sedang, tiga judul |

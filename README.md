@@ -183,17 +183,18 @@ di [`docs/SANITY-INTEGRATION.md`](docs/SANITY-INTEGRATION.md).
 
 ## Aset yang dihasilkan
 
-Tiga skrip menghasilkan berkas. Jangan menyunting hasilnya langsung — perubahan akan
+Empat skrip menghasilkan berkas. Jangan menyunting hasilnya langsung — perubahan akan
 hilang pada regenerasi berikutnya.
 
 | Perintah | Menghasilkan | Membaca |
 |---|---|---|
 | `npm run catalogue` | `lib/catalogue.json` | `../melodi-alam-data.md` |
-| `npm run brand` | `public/brand/*`, `public/og.png`, `app/icon.png`, `app/apple-icon.png`, `app/favicon.ico` | `../LOGO2/` — 3 PNG sumber |
+| `npm run brand` | `public/brand/*`, `app/icon.png`, `app/apple-icon.png`, `app/favicon.ico` | `../LOGO2/` — 3 PNG sumber |
+| `node scripts/build-og-sections.mjs` | `public/og*.jpg` (gambar share per halaman) | `public/photos/*`, `assets/fonts/*` |
 | `npm run photos` | `public/photos/*` | `../FOTO PLACEHOLDER MELODI ALAM/` |
 
 Hasilnya sudah ikut ter-commit, jadi situs tetap dapat dibangun tanpa berkas sumber itu.
-Namun **regenerasi tidak akan bekerja** tanpa ketiganya. Rinciannya di
+Namun **regenerasi tidak akan bekerja** tanpa berkas sumbernya. Rinciannya di
 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ---

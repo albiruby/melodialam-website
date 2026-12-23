@@ -151,15 +151,6 @@
   padding-block: clamp(1.75rem, 4.5svh, 3rem);
 }
 
-/* Home and article pages run bands of colour from edge to edge, so `main`
-   steps out of the way and each band sets its own page-shell. Next keeps the
-   pages you just left in the DOM with an inline `display: none`; those must not
-   take the frame away from the page on screen. */
-main:has(> .full-bleed:not([style*="display: none"])) {
-  max-width: none;
-  padding: 0;
-}
-
 /* One row of vertical clips that scrolls sideways and starts on the same left
    edge as `page-shell`. */
 @utility rail {
@@ -179,6 +170,14 @@ main:has(> .full-bleed:not([style*="display: none"])) {
     grid-auto-columns: clamp(190px, 17.4vw, 250px);
     gap: 1rem;
   }
+}
+
+/* Every 9:16 clip has the same round corners. About half the reel covers come
+   from Instagram with black round corners baked in, at up to 6% of the width;
+   this is just past that, so those are cut off at any size. */
+@utility clip-frame {
+  aspect-ratio: 9 / 16;
+  border-radius: 7% / calc(7% * 9 / 16);
 }
 
 /*
@@ -216,22 +215,6 @@ main:has(> .full-bleed:not([style*="display: none"])) {
    The ticker loop now lives in components/motion/MarqueeTape.tsx, which drives
    it with Motion so the speed can follow scroll velocity. The CSS keyframe that
    used to live here has been removed rather than left as dead code. */
-
-/* --- Scroll reveal ----------------------------------------------------- */
-
-@utility reveal-section {
-  opacity: 0;
-  transform: translateY(32px);
-  transition:
-    opacity 0.85s var(--ease-editorial),
-    transform 0.85s var(--ease-editorial);
-  will-change: opacity, transform;
-}
-
-@utility is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
 
 /* --- Card entrance ----------------------------------------------------- */
 
@@ -329,7 +312,6 @@ main:has(> .full-bleed:not([style*="display: none"])) {
     scroll-behavior: auto !important;
   }
 
-  .reveal-section,
   .stagger-item {
     opacity: 1;
     transform: none;

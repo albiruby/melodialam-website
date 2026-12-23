@@ -15,6 +15,16 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+**Sisa halaman ikut desain baru (23 Des 2026)**
+
+- Tentang, Kebijakan Privasi, Ketentuan, 404, popup sambutan, dan pratinjau draf memakai
+  desain yang sama dengan halaman lain. Isi Privasi dan Ketentuan tidak berubah; di
+  layar lebar ada daftar isi yang ikut saat digulir.
+- Pratinjau draf memakai pembuka artikel yang sama dengan halaman terbitnya.
+- Gambar share dibuat ulang: foto dan warna halaman, atau judul dan cover untuk artikel.
+  Formatnya kini JPEG supaya tidak ditolak WhatsApp.
+- Semua reel dan Shorts punya sudut membulat yang sama.
+
 **Judul ikut tinggi layar dan Submit Karya baru (23 Des 2026)**
 
 - Judul besar dibatasi juga oleh tinggi layar, jadi isi halaman sudah kelihatan tanpa

@@ -14,7 +14,7 @@ export const metadata = pageMetadata({
   description:
     "Catatan redaksi Melodi Alam: esai skena musik, rekomendasi melodi, catatan wawancara Bicara Melodi, dan liputan panggung.",
   path: "/stories",
-  image: "/og-stories.png",
+  image: "/og-stories.jpg",
 });
 
 /** Baca: the newest story opens the page, the rest follow by shape. */
@@ -28,7 +28,7 @@ export default async function StoriesPage() {
   const [lead, ...rest] = articles;
 
   return (
-    <div className="full-bleed">
+    <div>
       <header className="bg-forest text-white">
         <div className="page-shell grid items-end gap-x-[5vw] gap-y-4 masthead lg:grid-cols-[7fr_5fr]">
           <h1 className="-ml-[0.04em] font-display text-[clamp(5rem,min(17vw,24svh),15rem)] leading-[0.8] font-black tracking-[-0.05em]">

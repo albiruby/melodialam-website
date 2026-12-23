@@ -807,7 +807,7 @@ melodi-alam/
 ├── public/
 │   ├── brand/                        lockup logo (GENERATED)
 │   ├── photos/                       33 foto placeholder (GENERATED)
-│   └── og.png                        kartu sosial generik
+│   └── og*.jpg                       kartu sosial per halaman
 ├── next.config.ts                    cacheComponents, partialPrefetching, headers,
 │                                     remotePatterns, aturan Turbopack
 ├── vitest.config.ts                  alias @/, environment node

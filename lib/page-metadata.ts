@@ -14,7 +14,7 @@ export function pageMetadata({
   title,
   description,
   path,
-  image = "/og.png",
+  image = "/og.jpg",
   absolute = false,
 }: {
   /** Page label, or the full title when `absolute` is set (the home page). */

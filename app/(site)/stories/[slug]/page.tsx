@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/ArticleBody";
-import { ArtistTitle } from "@/components/ArtistTitle";
+import { ArticleHeader } from "@/components/ArticleHeader";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
 import { EpisodePhoto } from "@/components/EpisodePhoto";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -146,66 +146,20 @@ export default async function ArticlePage(props: PageProps<"/stories/[slug]">) {
     ],
   });
 
-  const headline = (
-    <>
-      <h1
-        className={`font-display ${
-          episode ? "text-[clamp(2.25rem,5vw,4.75rem)]" : "text-[clamp(2.25rem,4vw,4rem)]"
-        } leading-[1.03] tracking-[-0.035em] text-balance`}
-      >
-        <ArtistTitle title={article.title} artists={artists} />
-      </h1>
-      <p className="mt-5 max-w-[32em] font-serif text-xl leading-[1.45] lg:text-[1.4375rem]">
-        {article.excerpt}
-      </p>
-      <p className="mt-6 font-medium text-white/85">
-        Oleh {author}
-        {article.date ? (
-          <>
-            , <time dateTime={article.dateISO}>{article.date}</time>
-          </>
-        ) : null}
-      </p>
-    </>
-  );
-
   return (
-    <div className="full-bleed">
+    <div>
       <article>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
 
-        {episode ? (
-          <header className="bg-forest text-white">
-            <EpisodePhoto
-              id={episode.videoId}
-              alt={`${episode.artist} di studio Bicara Melodi`}
-              priority
-              className="aspect-[2.05] sm:aspect-[2.6] lg:aspect-auto lg:h-[min(28.7vw,520px)]"
-            />
-            <div className="page-shell pt-7 pb-9 lg:pt-11 lg:pb-[52px]">
-              <div className="max-w-[1100px]">{headline}</div>
-            </div>
-          </header>
-        ) : (
-          // Without a wide photograph the cover's top half sits beside the
-          // title: stretched across the page it would lose the faces.
-          <header className="bg-forest text-white lg:grid lg:grid-cols-2">
-            <div className="relative aspect-[3/2] lg:order-2 lg:aspect-auto lg:min-h-[560px]">
-              <Image
-                src={article.leadImage ?? article.image}
-                alt=""
-                fill
-                preload
-                fetchPriority="high"
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover object-top"
-              />
-            </div>
-            <div className="flex flex-col justify-end px-[clamp(16px,5vw,72px)] pt-7 pb-9 lg:py-[52px] lg:pl-[max(clamp(16px,5vw,72px),calc((100vw-1296px)/2))]">
-              {headline}
-            </div>
-          </header>
-        )}
+        <ArticleHeader
+          title={article.title}
+          excerpt={article.excerpt}
+          author={author}
+          date={article.date ? { iso: article.dateISO, label: article.date } : undefined}
+          image={article.leadImage ?? article.image}
+          artists={artists}
+          episode={episode}
+        />
 
         <div className="page-shell grid gap-x-20 gap-y-10 py-9 lg:grid-cols-[minmax(0,640px)_minmax(0,380px)] lg:justify-between lg:pt-[72px] lg:pb-24">
           <div>

@@ -43,6 +43,8 @@ export function WelcomeModal() {
 
     if (open && !dialog.open) {
       dialog.showModal();
+      // Start on the card itself, so its name is read out and no button looks pressed.
+      dialog.focus();
       document.body.style.overflow = "hidden";
     }
     if (!open && dialog.open) {
@@ -71,14 +73,15 @@ export function WelcomeModal() {
         <div
           aria-hidden="true"
           onClick={close}
-          className="welcome-backdrop motion-reduce:animate-none fixed inset-0 z-[90] bg-ink/80 backdrop-blur-sm"
+          className="welcome-backdrop motion-reduce:animate-none fixed inset-0 z-[90] bg-ink/85"
         />
       ) : null}
       <dialog
         ref={dialogRef}
+        tabIndex={-1}
         aria-labelledby="welcome-title"
         aria-describedby="welcome-copy"
-        className="welcome-dialog open:welcome-card motion-reduce:animate-none m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-4xl overflow-y-auto border-0 bg-paper p-0 text-ink"
+        className="welcome-dialog outline-none open:welcome-card motion-reduce:animate-none m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-[1040px] overflow-y-auto border-0 bg-kuning p-0 text-ink"
         onCancel={(event) => {
           event.preventDefault();
           close();
@@ -88,68 +91,58 @@ export function WelcomeModal() {
         }}
       >
         {open ? (
-          <div className="grid md:grid-cols-2">
-            <div className="relative flex flex-col items-center justify-center px-6 pb-10 pt-16 text-center sm:px-10 md:pb-12 md:pt-16">
+          <div className="grid md:grid-cols-[5fr_7fr]">
+            <div className="relative aspect-[2] md:aspect-auto md:min-h-[540px]">
+              <Image
+                src="/welcome/ambience.webp"
+                alt="Ruang dengar Samsara di Bogor"
+                fill
+                sizes="(min-width: 768px) 440px, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="flex flex-col items-start justify-between gap-7 px-5 pt-3 pb-6 sm:px-8 md:gap-10 md:pt-5 md:pb-9 lg:px-10">
               <button
                 type="button"
                 onClick={close}
-                aria-label="Tutup"
-                className="absolute left-3 top-3 inline-flex h-10 w-10 items-center justify-center text-2xl leading-none text-ink transition-colors hover:text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                className="-mr-1 min-h-11 cursor-pointer self-end px-1 font-bold underline decoration-2 underline-offset-4 focus-visible:outline-ink"
               >
-                ×
+                Tutup
               </button>
-
-              <div className="flex flex-col items-center gap-5 sm:gap-6">
+              <div>
+                <h2
+                  id="welcome-title"
+                  className="font-display text-[clamp(2.75rem,6vw,4.75rem)] leading-[0.92] font-black tracking-[-0.045em]"
+                >
+                  Musik, cerita, dan panggung.
+                </h2>
+                <p id="welcome-copy" className="mt-4 max-w-[26em] font-serif text-xl leading-[1.45]">
+                  Jelajahi jurnalisme musik, sesi intim Samsara, dan suara baru dari Indonesia.
+                </p>
+                <Link
+                  href="/discover"
+                  onClick={close}
+                  className="mt-6 inline-flex min-h-12 items-center bg-ink px-6 font-bold text-white transition-colors hover:bg-forest focus-visible:outline-ink"
+                >
+                  Jelajahi
+                </Link>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
                 <Image
                   src="/welcome/melodi-alam.png"
                   alt="Melodi Alam"
                   width={2021}
                   height={285}
-                  className="h-9 w-auto sm:h-10"
+                  className="h-6 w-auto"
                 />
-                <span aria-hidden className="h-px w-10 bg-rule" />
                 <Image
                   src="/welcome/samsara.webp"
                   alt="Samsara"
                   width={2954}
                   height={804}
-                  className="h-11 w-auto sm:h-12"
+                  className="h-8 w-auto"
                 />
               </div>
-
-              <p className="mt-8 font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-600">
-                Selamat datang
-              </p>
-              <h2
-                id="welcome-title"
-                className="mt-3 font-display text-3xl font-black uppercase leading-[0.95] tracking-tight lg:text-4xl"
-              >
-                Musik, cerita, dan panggung.
-              </h2>
-              <p
-                id="welcome-copy"
-                className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-600"
-              >
-                Jelajahi jurnalisme musik, sesi intim Samsara, dan suara baru dari
-                Indonesia.
-              </p>
-              <Link
-                href="/discover"
-                onClick={close}
-                className="mt-6 inline-flex min-h-11 items-center bg-ink px-7 py-2.5 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-              >
-                Jelajahi
-              </Link>
-            </div>
-
-            <div className="relative min-h-[220px] md:min-h-[480px]">
-              <Image
-                src="/welcome/ambience.webp"
-                alt="Ruang dengar Samsara di Bogor"
-                fill
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover"
-              />
             </div>
           </div>
         ) : null}

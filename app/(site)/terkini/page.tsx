@@ -15,7 +15,7 @@ export const metadata = pageMetadata({
   title: "Terkini",
   description: "Yang baru dan pilihan redaksi Melodi Alam: cerita, sesi live, dan obrolan.",
   path: "/terkini",
-  image: "/og-stories.png",
+  image: "/og-terkini.jpg",
 });
 
 const KIND = { cerita: "Baca", sesi: "Tonton", episode: "Simak" } as const;
@@ -100,7 +100,7 @@ export default async function TerkiniPage() {
     [KIND[item.kind], item.date ? labels[item.date] : null].filter(Boolean).join(", ");
 
   return (
-    <div className="full-bleed">
+    <div>
       <section className="page-shell pt-[clamp(1.75rem,4.5svh,3rem)] pb-14 lg:pb-20">
         <h1 className="border-b-4 border-ink pb-3 font-display text-2xl font-black lg:text-3xl">
           Terkini

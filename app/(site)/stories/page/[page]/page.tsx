@@ -29,7 +29,7 @@ export async function generateMetadata(props: {
     description:
       "Halaman lanjutan cerita Melodi Alam: esai skena musik, catatan wawancara, dan liputan panggung.",
     path: `/stories/page/${page}`,
-    image: "/og-stories.png",
+    image: "/og-stories.jpg",
   });
 }
 
@@ -52,7 +52,7 @@ export default async function StoriesPaginatedPage(props: {
   if (page > pages || articles.length === 0) notFound();
 
   return (
-    <div className="full-bleed">
+    <div>
       <header className="bg-forest text-white">
         <div className="page-shell flex flex-wrap items-end justify-between gap-x-8 gap-y-4 masthead">
           <h1 className="-ml-[0.04em] font-display text-[clamp(4rem,min(10vw,17svh),9rem)] leading-[0.8] font-black tracking-[-0.05em]">

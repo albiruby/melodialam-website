@@ -45,17 +45,10 @@ test.describe("Index pages", () => {
     await expect(page.getByRole("button", { name: label })).toHaveCount(0);
   });
 
-  test("leaving a page stops its video and restores the page frame", async ({ page }) => {
+  test("leaving a page stops its video", async ({ page }) => {
     await page.route(/youtube-nocookie/, (route) =>
       route.fulfill({ contentType: "text/html", body: "" }),
     );
-    const padding = () =>
-      page.locator("main").evaluate((main) => getComputedStyle(main).paddingLeft);
-
-    await page.goto("/tentang");
-    const framed = await padding();
-    expect(framed).not.toBe("0px");
-
     for (const path of ["/videos", "/bicara-melodi"]) {
       await page.goto(path);
       const start =
@@ -70,7 +63,6 @@ test.describe("Index pages", () => {
       await page.locator("footer a[href='/tentang']").evaluate((a) => (a as HTMLElement).click());
       await expect(page).toHaveURL(/\/tentang$/);
       await expect(page.locator("iframe")).toHaveCount(0);
-      expect(await padding()).toBe(framed);
     }
   });
 
@@ -87,7 +79,7 @@ test.describe("Index pages", () => {
     await expect(episode).toBeFocused();
   });
 
-  for (const path of ["/terkini", "/stories", "/stories/page/2", "/videos", "/bicara-melodi", "/discover", "/submit"]) {
+  for (const path of ["/terkini", "/stories", "/stories/page/2", "/videos", "/bicara-melodi", "/discover", "/submit", "/tentang", "/privasi", "/ketentuan", "/tidak-ada"]) {
     test(`${path} fits a phone and a wide screen`, async ({ page }) => {
       for (const width of [360, 1024, 1920]) {
         await page.setViewportSize({ width, height: 900 });

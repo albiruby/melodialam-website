@@ -78,7 +78,8 @@ const PLACEHOLDER_IMAGE = "/photos/dsc09408.webp";
  */
 export const ARTICLES_TAG = "articles";
 
-const ARTICLE_FIELDS = /* groq */ `{
+/** Shared with the draft preview, which must read a story the same way. */
+export const ARTICLE_FIELDS = /* groq */ `{
   "slug": slug.current,
   title,
   category,
@@ -97,7 +98,7 @@ const ALL_ARTICLES_QUERY = /* groq */ `*[_type == "article" && defined(slug.curr
 
 const ARTICLE_BY_SLUG_QUERY = /* groq */ `*[_type == "article" && slug.current == $slug][0] ${ARTICLE_FIELDS}`;
 
-interface CmsArticleDoc {
+export interface CmsArticleDoc {
   slug?: string;
   title?: string;
   category?: string;
@@ -162,7 +163,7 @@ function formatDate(iso: string): string {
 }
 
 /** A Sanity article document → the shape the site's UI already speaks. */
-function fromCms(doc: CmsArticleDoc): BaseArticle | null {
+export function fromCms(doc: CmsArticleDoc): BaseArticle | null {
   const slug = typeof doc.slug === "string" ? doc.slug : null;
   const title = typeof doc.title === "string" ? doc.title : null;
   if (!slug || !title) return null;

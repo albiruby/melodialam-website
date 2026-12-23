@@ -14,7 +14,7 @@ export const metadata = pageMetadata({
   description:
     "Sesi panggung Melodi Samsara di Bogor: live session intim bersama musisi Indonesia, plus playlist resmi Melodi Alam di YouTube.",
   path: "/videos",
-  image: "/og-videos.png",
+  image: "/og-videos.jpg",
 });
 
 /** One on the screen and twelve under it, which fills rows of two and of three. */
@@ -72,7 +72,7 @@ export default async function VideosPage() {
   });
 
   return (
-    <div className="full-bleed">
+    <div>
       {/* The room goes dark and stays dark until the last session. */}
       <div className="bg-ink text-white">
         <div className="page-shell pt-[clamp(1.75rem,4.5svh,3rem)] pb-14 lg:pb-24">

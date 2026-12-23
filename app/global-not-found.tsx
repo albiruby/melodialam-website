@@ -51,7 +51,7 @@ export default async function GlobalNotFound() {
       <body className="antialiased">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:border-2 focus:border-ink focus:bg-white focus:px-4 focus:py-2 focus:font-sans focus:text-xs focus:font-bold focus:uppercase focus:tracking-wider focus:text-ink"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-ink focus:px-5 focus:py-3 focus:font-bold focus:text-white"
         >
           Lompat ke konten utama
         </a>
@@ -59,7 +59,7 @@ export default async function GlobalNotFound() {
         <main
           id="main"
           tabIndex={-1}
-          className="page-shell space-y-20 pt-10 pb-24"
+          className="scroll-mt-20"
         >
           <NotFound />
         </main>

@@ -11,7 +11,7 @@ export const metadata = pageMetadata({
   title: "Discover",
   description: DESCRIPTION,
   path: "/discover",
-  image: "/og-discover.png",
+  image: "/og-discover.jpg",
 });
 
 /**
@@ -46,7 +46,7 @@ export default async function DiscoverPage() {
   };
 
   return (
-    <div className="full-bleed">
+    <div>
       <DiscoverBrowser posts={feed} />
 
       <script

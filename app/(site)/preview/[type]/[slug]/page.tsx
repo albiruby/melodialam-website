@@ -3,7 +3,13 @@ import Image from "next/image";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArticleBody } from "@/components/ArticleBody";
+import { ArticleHeader } from "@/components/ArticleHeader";
+import { artistNames, mentions } from "@/lib/artist-match";
+import { ARTICLE_FIELDS, fromCms, type CmsArticleDoc } from "@/lib/articles";
 import { CATEGORY_LABELS } from "@/lib/content-fallback";
+import { allInterviews } from "@/lib/interviews";
+import { PILLAR_LABELS, pillarDate } from "@/lib/pillars-shared";
+import { allVideos } from "@/lib/videos";
 import { imageUrl } from "@/lib/sanity";
 import { draftClient, previewSecret, secretMatches } from "@/lib/sanity-preview";
 
@@ -34,14 +40,7 @@ export const instant = false;
 
 const ARTICLE_QUERY = /* groq */ `*[_type == "article" && slug.current == $slug][0] {
   _id,
-  "slug": slug.current,
-  title,
-  category,
-  date,
-  excerpt,
-  image,
-  imagePath,
-  body
+  "article": @ ${ARTICLE_FIELDS}
 }`;
 
 const PILLAR_QUERY = /* groq */ `*[_type == "pillarPost" && (_id == $id || igUrl == $url)][0] {
@@ -56,45 +55,23 @@ const PILLAR_QUERY = /* groq */ `*[_type == "pillarPost" && (_id == $id || igUrl
   "imageHeight": image.asset->metadata.dimensions.height
 }`;
 
-function portableTextToParagraphs(blocks: unknown): string[] {
-  if (!Array.isArray(blocks)) return [];
-  const out: string[] = [];
-  for (const block of blocks) {
-    if (!block || typeof block !== "object") continue;
-    const rec = block as Record<string, unknown>;
-    if (rec._type !== "block" || !Array.isArray(rec.children)) continue;
-    const text = rec.children
-      .map((child) =>
-        child && typeof child === "object" && typeof (child as { text?: unknown }).text === "string"
-          ? (child as { text: string }).text
-          : "",
-      )
-      .join("")
-      .trim();
-    if (text) out.push(text);
-  }
-  return out;
-}
-
+/** Says what this is, and leads back to the document. */
 function Banner({ kind, id }: { kind: string; id: string }) {
   return (
-    <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-2 border-ink bg-ink px-4 py-3 text-white">
-      <div>
-        <p className="font-sans text-[11px] uppercase tracking-widest text-white/70">
-          Pratinjau draf — belum tayang
+    <div className="bg-kuning text-ink">
+      <div className="page-shell flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-3">
+        <p className="leading-snug">
+          <strong>Pratinjau draf, belum tayang.</strong> <span className="break-all">{id}</span>
         </p>
-        <p className="text-sm font-bold">
-          {kind} • <span className="font-sans text-xs">{id}</span>
-        </p>
+        <a
+          href={`https://melodi-alam.sanity.studio/structure/${kind}/${id}`}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-11 items-center bg-ink px-5 font-bold text-white transition-colors hover:bg-forest"
+        >
+          Buka di Studio
+        </a>
       </div>
-      <a
-        href={`https://melodi-alam.sanity.studio/structure/${kind}/${id}`}
-        target="_blank"
-        rel="noreferrer"
-        className="border border-white px-3 py-1.5 font-sans text-[11px] uppercase tracking-wider transition-colors hover:bg-white hover:text-ink"
-      >
-        Buka di Studio
-      </a>
     </div>
   );
 }
@@ -114,44 +91,48 @@ export default async function PreviewPage(props: PageProps<"/preview/[type]/[slu
   }
 
   if (type === "journal") {
-    const doc = await draftClient.fetch<Record<string, unknown> | null>(ARTICLE_QUERY, { slug });
-    if (!doc) notFound();
+    const draft = await draftClient.fetch<{ _id: string; article: CmsArticleDoc } | null>(
+      ARTICLE_QUERY,
+      { slug },
+    );
+    // A draft can still lack its headline; the preview shows that, not a 404.
+    const article = draft && fromCms({ ...draft.article, title: draft.article.title || "Tanpa judul" });
+    if (!draft || !article) notFound();
 
-    const cover =
-      imageUrl(doc.image, { width: 1600 }) ??
-      (typeof doc.imagePath === "string" ? doc.imagePath : "/photos/dsc09408.webp");
-    const body = doc.body;
+    const [videos, interviews] = await Promise.all([allVideos(), allInterviews()]);
+    const episode = interviews.find((row) => mentions(article.title, row.artist));
 
     return (
-      <article>
-        <Banner kind="article" id={String(doc._id ?? slug)} />
-
-        <header className="border-b border-ink pb-6">
-          <div className="mt-4 flex items-center gap-3 text-[11px] uppercase tracking-widest text-neutral-600">
-            <span className="bg-forest px-2 py-0.5 text-white">
-              {CATEGORY_LABELS[(doc.category as never) ?? "Fakta Musik"] ?? "Fakta Musik"}
-            </span>
-            <time dateTime={String(doc.date ?? "")}>{String(doc.date ?? "")}</time>
+      <div>
+        <Banner kind="article" id={draft._id} />
+        <article>
+          <ArticleHeader
+            title={article.title}
+            excerpt={article.excerpt}
+            author={article.author ?? "Redaksi Melodi Alam"}
+            date={article.date ? { iso: article.dateISO, label: article.date } : undefined}
+            image={article.leadImage ?? article.image}
+            artists={artistNames(videos, interviews)}
+            episode={episode}
+          />
+          <div className="page-shell grid gap-x-20 gap-y-10 py-9 lg:grid-cols-[minmax(0,640px)_minmax(0,380px)] lg:justify-between lg:pt-[72px] lg:pb-24">
+            <ArticleBody rich={article.richBody} paragraphs={article.body} />
+            <figure>
+              <Image
+                src={article.image}
+                alt=""
+                width={article.imageWidth ?? 1080}
+                height={article.imageHeight ?? 1350}
+                sizes="(min-width: 1024px) 380px, 90vw"
+                className="h-auto w-full bg-neutral-200"
+              />
+              <figcaption className="mt-3 text-neutral-600">
+                Cover, rubrik {CATEGORY_LABELS[article.category]}
+              </figcaption>
+            </figure>
           </div>
-          <h1 className="mt-4 max-w-5xl text-3xl font-bold leading-[1.1] tracking-tight text-balance sm:text-5xl">
-            {String(doc.title ?? "")}
-          </h1>
-          {doc.excerpt ? (
-            <p className="mt-4 max-w-3xl font-sans text-lg italic leading-snug text-neutral-700">
-              {String(doc.excerpt)}
-            </p>
-          ) : null}
-        </header>
-
-        <div className="relative my-8 aspect-[16/9] w-full overflow-hidden border border-ink bg-neutral-200">
-          <Image src={cover} alt={String(doc.title ?? "")} fill preload sizes="100vw" className="object-cover" />
-        </div>
-
-        <ArticleBody
-          rich={Array.isArray(body) ? body : undefined}
-          paragraphs={portableTextToParagraphs(body)}
-        />
-      </article>
+        </article>
+      </div>
     );
   }
 
@@ -166,43 +147,50 @@ export default async function PreviewPage(props: PageProps<"/preview/[type]/[slu
     const width = typeof doc.imageWidth === "number" ? doc.imageWidth : null;
     const height = typeof doc.imageHeight === "number" ? doc.imageHeight : null;
 
+    const pillar = String(doc.pillar ?? "");
+    const meta = [
+      PILLAR_LABELS[pillar] ?? pillar,
+      doc.mediaType,
+      typeof doc.date === "string" ? pillarDate(doc.date) : null,
+    ]
+      .filter(Boolean)
+      .join(", ");
+
     return (
-      <article>
+      <div>
         <Banner kind="pillarPost" id={String(doc._id ?? slug)} />
-
-        <div className="grid gap-8 md:grid-cols-[minmax(0,320px)_1fr]">
-          <div className="border border-ink bg-neutral-200">
-            {cover ? (
-              <Image
-                src={cover}
-                alt={String(doc.title ?? "")}
-                width={width ?? 900}
-                height={height ?? 1125}
-                className="h-auto w-full object-cover"
-              />
-            ) : (
-              <p className="p-4 text-xs text-neutral-600">Belum ada gambar.</p>
-            )}
-          </div>
-
-          <div>
-            <p className="font-sans text-[11px] uppercase tracking-widest text-neutral-600">
-              {String(doc.pillar ?? "")} • {String(doc.mediaType ?? "")} • {String(doc.date ?? "")}
+        <article className="page-shell grid items-start gap-x-[5vw] gap-y-8 py-9 lg:grid-cols-[4fr_8fr] lg:py-14">
+          {cover ? (
+            <Image
+              src={cover}
+              alt=""
+              width={width ?? 900}
+              height={height ?? 1125}
+              className="h-auto w-full bg-neutral-200"
+            />
+          ) : (
+            <p className="flex aspect-[4/5] items-center justify-center bg-paper p-6 text-center text-neutral-700">
+              Belum ada gambar. Tambahkan di Studio.
             </p>
-            <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-              {String(doc.title ?? "")}
+          )}
+          <div>
+            <h1 className="font-display text-[clamp(2.25rem,4.6vw,4.25rem)] leading-[1.02] font-black tracking-[-0.04em] text-balance">
+              {String(doc.title ?? "Tanpa judul")}
             </h1>
-            <a
-              href={String(doc.igUrl ?? "")}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-4 inline-block font-sans text-xs uppercase tracking-wider underline hover:text-forest"
-            >
-              Buka post di Instagram
-            </a>
+            {meta ? <p className="mt-5 text-lg text-neutral-700">{meta}</p> : null}
+            {doc.igUrl ? (
+              <a
+                href={String(doc.igUrl)}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-6 inline-flex min-h-11 items-end border-b-2 pb-1 font-bold"
+              >
+                Buka post di Instagram
+              </a>
+            ) : null}
           </div>
-        </div>
-      </article>
+        </article>
+      </div>
     );
   }
 

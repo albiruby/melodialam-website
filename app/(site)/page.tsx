@@ -48,7 +48,7 @@ export default async function HomePage() {
   const artists = artistNames(videos, interviews);
 
   return (
-    <div className="full-bleed">
+    <div>
       {content.cover ? (
         <Cover cover={content.cover} artists={artists} />
       ) : (

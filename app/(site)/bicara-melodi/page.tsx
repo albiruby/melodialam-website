@@ -18,7 +18,7 @@ export const metadata = pageMetadata({
   description:
     "Wawancara dan sesi Bicara Melodi Season 3 bersama musisi Indonesia tentang musikalitas, industri, dan proses kreatif.",
   path: "/bicara-melodi",
-  image: "/og-bicara.png",
+  image: "/og-bicara.jpg",
 });
 
 /** The season being filmed now, in the orange room. */
@@ -67,7 +67,7 @@ export default async function BicaraMelodiPage() {
   const earlier = rest.filter((episode) => !episode.current);
 
   return (
-    <div className="full-bleed">
+    <div>
       <header className="bg-terakota text-white">
         <div className="page-shell masthead">
           <h1 className="-ml-[0.04em] font-display text-[clamp(3.5rem,min(13vw,19svh),12rem)] leading-[0.84] font-black tracking-[-0.05em]">

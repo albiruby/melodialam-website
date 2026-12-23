@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     // that does have one (an article cover) overrides this with its own.
     images: [
       {
-        url: "/og.png",
+        url: "/og.jpg",
         width: 1200,
         height: 630,
         alt: `${SITE.name} — ${SITE.tagline}`,
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${SITE.name} — ${SITE.tagline}`,
     description: SITE.description,
-    images: ["/og.png"],
+    images: ["/og.jpg"],
   },
 };
 
@@ -139,7 +139,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               masthead and nav instead of walking through them. */}
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:border-2 focus:border-ink focus:bg-white focus:px-4 focus:py-2 focus:font-sans focus:text-xs focus:font-bold focus:uppercase focus:tracking-wider focus:text-ink"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-ink focus:px-5 focus:py-3 focus:font-bold focus:text-white"
           >
             Lompat ke konten utama
           </a>
@@ -148,7 +148,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main
             id="main"
             tabIndex={-1}
-            className="page-shell scroll-mt-20 space-y-20 pt-10 pb-24"
+            className="scroll-mt-20"
           >
             {children}
           </main>

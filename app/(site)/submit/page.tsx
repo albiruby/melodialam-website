@@ -6,7 +6,7 @@ export const metadata = pageMetadata({
   description:
     "Kirim demo lagu band atau solois kamu ke redaksi Melodi Alam untuk review artikel, rekomendasi Instagram, atau tampil di panggung Melodi Samsara.",
   path: "/submit",
-  image: "/og-submit.png",
+  image: "/og-submit.jpg",
 });
 
 const SECTIONS = [
@@ -32,7 +32,7 @@ const SECTIONS = [
 /** The open call: a short masthead, then the form straight away. */
 export default function SubmitPage() {
   return (
-    <div className="full-bleed">
+    <div>
       <header className="bg-kuning text-ink">
         <div className="page-shell grid items-end gap-x-[5vw] gap-y-4 masthead lg:grid-cols-[7fr_5fr]">
           <h1 className="-ml-[0.04em] font-display text-[clamp(3.5rem,min(10vw,16svh),9rem)] leading-[0.92] font-black tracking-[-0.05em]">

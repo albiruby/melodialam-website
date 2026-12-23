@@ -345,7 +345,7 @@ function CoverTile({
 function ClipTile({ post }: { post: PillarPost }) {
   return (
     <a href={post.igUrl} target="_blank" rel="noreferrer" className="group block">
-      <span className="relative block aspect-[9/16] overflow-hidden bg-neutral-800">
+      <span className="clip-frame relative block overflow-hidden bg-neutral-800">
         {post.image ? (
           <Image
             src={post.image}

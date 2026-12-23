@@ -36,7 +36,7 @@ export function ShortsRail() {
                 height={1920}
                 loading="lazy"
                 decoding="async"
-                className="aspect-[9/16] w-full bg-neutral-800 object-cover"
+                className="clip-frame w-full bg-neutral-800 object-cover"
               />
               <span className="mt-3 block font-display text-[17px] leading-[1.3] font-bold decoration-2 underline-offset-4 group-hover:underline">
                 {short.title}
