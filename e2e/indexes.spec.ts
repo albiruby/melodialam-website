@@ -87,7 +87,7 @@ test.describe("Index pages", () => {
     await expect(episode).toBeFocused();
   });
 
-  for (const path of ["/terkini", "/stories", "/stories/page/2", "/videos", "/bicara-melodi", "/discover"]) {
+  for (const path of ["/terkini", "/stories", "/stories/page/2", "/videos", "/bicara-melodi", "/discover", "/submit"]) {
     test(`${path} fits a phone and a wide screen`, async ({ page }) => {
       for (const width of [360, 1024, 1920]) {
         await page.setViewportSize({ width, height: 900 });
@@ -103,6 +103,34 @@ test.describe("Index pages", () => {
           `${path} at ${width}px`,
         ).toEqual([]);
       }
+    });
+  }
+
+  for (const [path, content] of [
+    ["/terkini", "main h2 + div img"],
+    ["/stories", "main header a img"],
+    ["/videos", "main header + * img"],
+    ["/submit", "#demo-artist"],
+  ]) {
+    test(`${path} shows its content on a short laptop screen`, async ({ page }) => {
+      await page.setViewportSize({ width: 1536, height: 694 });
+      await page.goto(path);
+      const box = await page.locator(content).locator("visible=true").first().boundingBox();
+      // At least a quarter of the screen is left for it under the heading.
+      expect(box?.y).toBeLessThan(694 * 0.75);
+    });
+  }
+
+  // The artist's name is the point of these two covers: all of it, not a sliver.
+  for (const [path, name] of [
+    ["/", "#cover-title"],
+    ["/bicara-melodi", "main header h2"],
+  ]) {
+    test(`${path} shows the whole artist name on a short laptop screen`, async ({ page }) => {
+      await page.setViewportSize({ width: 1536, height: 694 });
+      await page.goto(path);
+      const box = await page.locator(name).locator("visible=true").first().boundingBox();
+      expect((box?.y ?? 9999) + (box?.height ?? 0)).toBeLessThanOrEqual(694);
     });
   }
 });

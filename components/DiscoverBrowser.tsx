@@ -168,9 +168,9 @@ export function DiscoverBrowser({ posts }: { posts: PillarPost[] }) {
   return (
     <>
       <header className="bg-kuning text-ink">
-        <div className="page-shell pt-8 pb-5 lg:pt-12 lg:pb-7">
+        <div className="page-shell pt-[clamp(1.75rem,4.5svh,3rem)] pb-3 lg:pb-4">
           <div className="grid items-end gap-x-[5vw] gap-y-7 lg:grid-cols-[7fr_5fr]">
-            <h1 className="-ml-[0.04em] font-display text-[clamp(4.25rem,12vw,11rem)] leading-[0.84] font-black tracking-[-0.05em]">
+            <h1 className="-ml-[0.04em] font-display text-[clamp(4.25rem,min(12vw,18svh),11rem)] leading-[0.84] font-black tracking-[-0.05em]">
               Discover
             </h1>
             <div>
@@ -190,7 +190,7 @@ export function DiscoverBrowser({ posts }: { posts: PillarPost[] }) {
 
           <nav
             aria-label="Filter kategori"
-            className="no-scrollbar mt-6 flex gap-x-6 overflow-x-auto max-sm:-mx-4 max-sm:px-4 sm:flex-wrap lg:mt-9"
+            className="no-scrollbar mt-6 flex gap-x-6 overflow-x-auto max-sm:-mx-4 max-sm:px-4 sm:flex-wrap lg:mt-6"
           >
             {chips.map((chip) => (
               <button
@@ -219,7 +219,7 @@ export function DiscoverBrowser({ posts }: { posts: PillarPost[] }) {
             <section
               key={group.key}
               aria-labelledby={`pillar-${group.key}`}
-              className={`py-14 lg:py-20 ${group.tone}`}
+              className={`py-14 lg:py-20 lg:first-of-type:pt-14 ${group.tone}`}
             >
               <div className="page-shell mb-6 flex items-end justify-between gap-6 lg:mb-8">
                 <h2

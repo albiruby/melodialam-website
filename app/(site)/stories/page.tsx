@@ -30,8 +30,8 @@ export default async function StoriesPage() {
   return (
     <div className="full-bleed">
       <header className="bg-forest text-white">
-        <div className="page-shell grid items-end gap-x-[5vw] gap-y-4 pt-8 pb-7 lg:grid-cols-[7fr_5fr] lg:pt-12 lg:pb-10">
-          <h1 className="-ml-[0.04em] font-display text-[clamp(5rem,17vw,15rem)] leading-[0.8] font-black tracking-[-0.05em]">
+        <div className="page-shell grid items-end gap-x-[5vw] gap-y-4 masthead lg:grid-cols-[7fr_5fr]">
+          <h1 className="-ml-[0.04em] font-display text-[clamp(5rem,min(17vw,24svh),15rem)] leading-[0.8] font-black tracking-[-0.05em]">
             Baca
           </h1>
           <p className="max-w-[28em] font-serif text-[1.1875rem] leading-[1.45] lg:text-[1.3125rem]">
@@ -42,7 +42,7 @@ export default async function StoriesPage() {
 
         {lead ? (
           <Link href={`/stories/${lead.slug}`} className="group block lg:grid lg:grid-cols-[7fr_5fr]">
-            <div className="relative aspect-[3/2] overflow-hidden bg-neutral-800 lg:aspect-auto lg:min-h-[min(38vw,600px)]">
+            <div className="relative aspect-[3/2] overflow-hidden bg-neutral-800 lg:aspect-auto lg:min-h-[min(38vw,600px,60svh)]">
               <Image
                 src={lead.leadImage ?? lead.image}
                 alt=""
@@ -54,7 +54,7 @@ export default async function StoriesPage() {
               />
             </div>
             <div className="flex flex-col justify-end px-[clamp(16px,5vw,72px)] pt-6 pb-9 lg:py-11 lg:pr-[max(clamp(16px,5vw,72px),calc((100vw-1296px)/2))] lg:pl-11">
-              <h2 className="font-display text-[clamp(2rem,3.7vw,3.5rem)] leading-[1.05] tracking-[-0.03em] text-balance decoration-2 underline-offset-8 group-hover:underline">
+              <h2 className="font-display text-[clamp(2rem,min(3.7vw,6.5svh),3.5rem)] leading-[1.05] tracking-[-0.03em] text-balance decoration-2 underline-offset-8 group-hover:underline">
                 <ArtistTitle title={lead.title} artists={artists} />
               </h2>
               <p className="mt-4 max-w-[30em] font-serif text-[1.1875rem] leading-[1.45]">

@@ -54,8 +54,8 @@ export default async function StoriesPaginatedPage(props: {
   return (
     <div className="full-bleed">
       <header className="bg-forest text-white">
-        <div className="page-shell flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-8 pb-7 lg:pt-12 lg:pb-10">
-          <h1 className="-ml-[0.04em] font-display text-[clamp(4rem,10vw,9rem)] leading-[0.8] font-black tracking-[-0.05em]">
+        <div className="page-shell flex flex-wrap items-end justify-between gap-x-8 gap-y-4 masthead">
+          <h1 className="-ml-[0.04em] font-display text-[clamp(4rem,min(10vw,17svh),9rem)] leading-[0.8] font-black tracking-[-0.05em]">
             Baca
           </h1>
           <p className="font-serif text-[1.3125rem]">

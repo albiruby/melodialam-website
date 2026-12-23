@@ -69,8 +69,8 @@ export default async function BicaraMelodiPage() {
   return (
     <div className="full-bleed">
       <header className="bg-terakota text-white">
-        <div className="page-shell pt-8 pb-7 lg:pt-12 lg:pb-9">
-          <h1 className="-ml-[0.04em] font-display text-[clamp(3.5rem,13vw,12rem)] leading-[0.84] font-black tracking-[-0.05em]">
+        <div className="page-shell masthead">
+          <h1 className="-ml-[0.04em] font-display text-[clamp(3.5rem,min(13vw,19svh),12rem)] leading-[0.84] font-black tracking-[-0.05em]">
             Bicara Melodi
           </h1>
         </div>
@@ -80,11 +80,11 @@ export default async function BicaraMelodiPage() {
               id={latest.id}
               alt={`${latest.artist} di studio Bicara Melodi`}
               priority
-              className="aspect-[2.05] sm:aspect-[2.6] lg:aspect-auto lg:h-[min(28.7vw,520px)]"
+              className="aspect-[2.05] sm:aspect-[2.6] lg:aspect-auto lg:h-[min(28.7vw,520px,46svh)]"
             />
-            <div className="page-shell grid items-end gap-x-[5vw] gap-y-6 pt-7 pb-10 lg:grid-cols-[7fr_5fr] lg:pt-10 lg:pb-14">
+            <div className="page-shell grid items-end gap-x-[5vw] gap-y-6 pt-7 pb-10 lg:grid-cols-[7fr_5fr] lg:pt-[clamp(1.75rem,4.5svh,3rem)] lg:pb-14">
               <div>
-                <h2 className="font-display text-[clamp(2.75rem,6vw,5.5rem)] leading-[0.92] font-black tracking-[-0.045em]">
+                <h2 className="font-display text-[clamp(2.75rem,min(6vw,11svh),5.5rem)] leading-[0.92] font-black tracking-[-0.045em]">
                   {latest.artist}
                 </h2>
                 <p className="mt-4 max-w-[28em] font-serif text-[1.1875rem] leading-[1.45] lg:text-[1.3125rem]">
@@ -117,7 +117,7 @@ export default async function BicaraMelodiPage() {
                   title={`${episode.artist} di Bicara Melodi`}
                   className="group grid gap-x-[5vw] gap-y-5 lg:grid-cols-[5fr_7fr]"
                 >
-                  <div className="flex flex-col justify-between gap-4">
+                  <div className="flex flex-col gap-3">
                     <h3 className="font-display text-[clamp(2.75rem,5vw,4.5rem)] leading-[0.92] font-black tracking-[-0.045em] decoration-4 underline-offset-8 group-hover:underline">
                       {episode.artist}
                     </h3>

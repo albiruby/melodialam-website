@@ -43,7 +43,14 @@ function ItemLink({
 
 function Picture({ item, lead = false }: { item: TerkiniItem; lead?: boolean }) {
   if (item.kind === "episode") {
-    return <EpisodePhoto id={item.id} alt="" priority={lead} className="aspect-[2.2]" />;
+    return (
+      <EpisodePhoto
+        id={item.id}
+        alt=""
+        priority={lead}
+        className={lead ? "aspect-[2.2]" : "aspect-video"}
+      />
+    );
   }
   if (item.kind === "sesi") {
     return (
@@ -51,7 +58,7 @@ function Picture({ item, lead = false }: { item: TerkiniItem; lead?: boolean }) 
         <YoutubeThumb
           id={item.id}
           className="h-full w-full object-cover"
-          sizes={lead ? "(min-width: 1024px) 58vw, 100vw" : "200px"}
+          sizes={lead ? "(min-width: 1024px) 50vw, 100vw" : "200px"}
         />
       </span>
     );
@@ -60,7 +67,7 @@ function Picture({ item, lead = false }: { item: TerkiniItem; lead?: boolean }) 
   return (
     <span
       className={`relative block overflow-hidden bg-neutral-200 ${
-        item.image.portrait ? "aspect-[4/5]" : "aspect-[3/2]"
+        !lead ? "aspect-video" : item.image.portrait ? "aspect-[4/5]" : "aspect-[3/2]"
       }`}
     >
       <Image
@@ -69,8 +76,8 @@ function Picture({ item, lead = false }: { item: TerkiniItem; lead?: boolean }) 
         fill
         preload={lead}
         fetchPriority={lead ? "high" : "auto"}
-        sizes={lead ? "(min-width: 1024px) 58vw, 100vw" : "200px"}
-        className="object-cover"
+        sizes={lead ? "(min-width: 1024px) 50vw, 100vw" : "200px"}
+        className="object-cover object-[50%_12%]"
       />
     </span>
   );
@@ -94,25 +101,30 @@ export default async function TerkiniPage() {
 
   return (
     <div className="full-bleed">
-      <section className="page-shell pt-8 pb-14 lg:pt-12 lg:pb-20">
+      <section className="page-shell pt-[clamp(1.75rem,4.5svh,3rem)] pb-14 lg:pb-20">
         <h1 className="border-b-4 border-ink pb-3 font-display text-2xl font-black lg:text-3xl">
           Terkini
         </h1>
         {lead ? (
-          <ItemLink item={lead} className="group block pt-6 lg:pt-10">
-            <h2 className="font-display text-[clamp(2.5rem,6.4vw,6rem)] leading-[0.98] font-black tracking-[-0.045em] text-balance decoration-4 underline-offset-8 group-hover:underline">
+          <ItemLink
+            item={lead}
+            className="group grid items-start gap-x-[4vw] gap-y-5 pt-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:pt-[min(2.5rem,4svh)]"
+          >
+            <h2 className="font-display text-[clamp(2.5rem,min(4.6vw,9svh),4.5rem)] leading-[1.02] font-black tracking-[-0.035em] text-balance decoration-4 underline-offset-8 group-hover:underline">
               {lead.title}
             </h2>
-            <div className="mt-6 grid items-start gap-x-[4vw] gap-y-5 lg:mt-10 lg:grid-cols-[7fr_5fr]">
-              <div className={lead.image?.portrait ? "max-w-md" : ""}>
-                <Picture item={lead} lead />
-              </div>
-              <div>
-                <p className="max-w-[24em] font-serif text-[1.375rem] leading-[1.4] lg:text-[1.75rem]">
-                  {lead.hook}
-                </p>
-                <p className="mt-4 text-neutral-600">{meta(lead)}</p>
-              </div>
+            <div
+              className={`lg:col-start-2 lg:row-span-2 lg:row-start-1 ${
+                lead.image?.portrait ? "max-w-md lg:max-w-[min(28rem,54svh)]" : ""
+              }`}
+            >
+              <Picture item={lead} lead />
+            </div>
+            <div className="lg:col-start-1">
+              <p className="max-w-[26em] font-serif text-[1.3125rem] leading-[1.4] lg:text-[clamp(1.25rem,3.2svh,1.625rem)]">
+                {lead.hook}
+              </p>
+              <p className="mt-4 text-neutral-600">{meta(lead)}</p>
             </div>
           </ItemLink>
         ) : null}

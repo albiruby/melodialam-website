@@ -224,19 +224,15 @@ export function DemoPortal() {
   }
 
   return (
-    <div className="border-x border-b border-ink">
-      <div className="bg-white p-6 sm:p-8">
-        <div className="mb-6 flex items-center justify-between border-b border-ink pb-4">
-          <span className="font-sans text-xs font-bold uppercase">
-            Formulir Pengiriman Karya Musisi / Band
-          </span>
-          <span className="font-sans text-[11px] italic">
-            (terbuka untuk seluruh kota di Indonesia)
-          </span>
-        </div>
-
-        <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-6">
-          <Field label="(01) Nama Band / Solois *" htmlFor="demo-artist" error={errors.artist}>
+    <div>
+      <form
+        ref={formRef}
+        onSubmit={onSubmit}
+        noValidate
+        aria-label="Formulir kirim demo"
+        className="grid content-start gap-x-6 gap-y-5 sm:grid-cols-2"
+      >
+          <Field label="Nama band atau solois" htmlFor="demo-artist" error={errors.artist}>
             <input
               id="demo-artist"
               name="artist"
@@ -247,7 +243,7 @@ export function DemoPortal() {
             />
           </Field>
 
-          <Field label="(02) Kota Asal *" htmlFor="demo-city" error={errors.city}>
+          <Field label="Kota asal" htmlFor="demo-city" error={errors.city}>
             <input
               id="demo-city"
               name="city"
@@ -258,7 +254,7 @@ export function DemoPortal() {
             />
           </Field>
 
-          <Field label="(03) Judul Lagu / EP *" htmlFor="demo-title" error={errors.title}>
+          <Field label="Judul lagu atau EP" htmlFor="demo-title" error={errors.title}>
             <input
               id="demo-title"
               name="title"
@@ -269,7 +265,7 @@ export function DemoPortal() {
             />
           </Field>
 
-          <Field label="(04) Genre Utama" htmlFor="demo-genre" error={errors.genre}>
+          <Field label="Genre utama" htmlFor="demo-genre" error={errors.genre}>
             <select
               id="demo-genre"
               name="genre"
@@ -284,7 +280,7 @@ export function DemoPortal() {
             </select>
           </Field>
 
-          <Field label="(05) Tujuan Submit" htmlFor="demo-program" error={errors.program}>
+          <Field label="Tujuan submit" htmlFor="demo-program" error={errors.program}>
             <select
               id="demo-program"
               name="program"
@@ -299,7 +295,7 @@ export function DemoPortal() {
             </select>
           </Field>
 
-          <Field label="(06) Link Streaming / EPK *" htmlFor="demo-link" error={errors.link}>
+          <Field label="Link streaming atau EPK" htmlFor="demo-link" error={errors.link}>
             <input
               id="demo-link"
               name="link"
@@ -313,7 +309,8 @@ export function DemoPortal() {
           </Field>
 
           <Field
-            label="(07) Kontak WhatsApp / Email Manajer *"
+            wide
+            label="Kontak WhatsApp atau email manajer"
             htmlFor="demo-contact"
             error={errors.contact}
           >
@@ -326,28 +323,28 @@ export function DemoPortal() {
               placeholder="0812xxxx atau management@band.id"
               className={inputClass}
             />
-            <p className="mt-1.5 text-[11px] leading-relaxed text-neutral-600">
+            <p className="mt-1.5 text-sm text-neutral-600">
               Hanya dibaca kurator Melodi Alam. Tidak pernah ditampilkan di antrean publik.
             </p>
           </Field>
 
           {/*
-            (08) is not wrapped in <Field>. The file input's own <label> is the
+            The audio picker is not wrapped in <Field>. The file input's own <label> is the
             dropzone, so a Field label here would nest one label inside another,
             which is invalid. The heading is a plain span instead.
           */}
-          <div>
-            <span className="mb-1.5 block font-sans text-[11px] font-bold uppercase tracking-wider">
-              (08) Opsional: Pratinjau File Audio (.MP3 / .WAV / .OGG, maks 25 MB)
+          <div className="sm:col-span-2">
+            <span className="mb-1.5 block text-[15px] font-bold">
+              File audio (opsional, MP3 / WAV / OGG, maks 25 MB)
             </span>
             <label
               htmlFor="demo-audio"
-              className="editorial-paper flex cursor-pointer flex-col items-center justify-center border border-dashed border-ink p-5 text-center transition-[color,background-color,border-color,transform,box-shadow,opacity] duration-300 hover:bg-white hover:shadow-[4px_4px_0px_#0D0D0D] focus-within:bg-white focus-within:shadow-[4px_4px_0px_#0D0D0D]"
+              className="editorial-paper flex min-h-20 cursor-pointer flex-col items-center justify-center border border-dashed border-ink p-4 text-center transition-colors hover:bg-white focus-within:bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-forest"
             >
-              <span className="text-xs font-bold uppercase">
+              <span className="font-bold">
                 {audioName ? `File dipilih: ${audioName}` : "Pilih file audio dari perangkat ini"}
               </span>
-              <span className="mt-1 font-sans text-xs italic text-neutral-600">
+              <span className="mt-1 text-sm text-neutral-600">
                 Berkas ini ikut terkirim ke redaksi dan hanya dibaca kurator.
               </span>
               <input
@@ -360,22 +357,22 @@ export function DemoPortal() {
             </label>
 
             {audioError ? (
-              <p role="alert" className="mt-1.5 font-sans text-[11px] text-red-700">
+              <p role="alert" className="mt-1.5 text-sm text-red-700">
                 {audioError}
               </p>
             ) : null}
 
             {audioSrc ? (
-              <div className="mt-3 flex items-center justify-between gap-4 border border-ink bg-paper p-3">
-                <span className="min-w-0 truncate font-sans text-xs">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border border-ink bg-paper p-3">
+                <span className="min-w-0 truncate text-sm">
                   {audioName} · {(audioSize / 1024 / 1024).toFixed(1)} MB
                 </span>
-                <audio src={audioSrc} controls className="h-8 w-60" />
+                <audio src={audioSrc} controls className="h-10 w-60 max-w-full" />
               </div>
             ) : null}
           </div>
 
-          <Field label="(09) Cerita Singkat di Balik Lagu / Press Release *" htmlFor="demo-story" error={errors.story}>
+          <Field wide label="Cerita singkat di balik lagu atau press release" htmlFor="demo-story" error={errors.story}>
             <textarea
               id="demo-story"
               name="story"
@@ -404,25 +401,22 @@ export function DemoPortal() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <p className="max-w-md text-xs text-neutral-600">
-              Dengan mengirim form ini, karya Anda masuk ke antrean dengar redaksi Melodi Alam dan
-              kurator panggung Samsara Bogor.
-            </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 sm:col-span-2">
             <button
               type="submit"
               disabled={pending}
-              className="group flex items-center gap-4 bg-ink px-8 py-4 text-xs font-bold uppercase tracking-widest text-white transition-[color,background-color,border-color,transform,box-shadow,opacity] duration-300 hover:-translate-y-1 hover:bg-forest hover:shadow-[5px_5px_0px_#0D0D0D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest active:translate-y-0 disabled:opacity-50"
+              className="min-h-12 bg-ink px-8 font-bold text-white transition-colors hover:bg-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:opacity-50"
             >
-              <span>{pending ? "Mengirim…" : "Kirim Demo Sekarang"}</span>
-</button>
+              {pending ? "Mengirim…" : "Kirim demo"}
+            </button>
+            <p className="text-sm text-neutral-600">Semua kolom wajib diisi kecuali file audio.</p>
           </div>
         </form>
 
         {banner ? (
           <div
             role={bannerIsError ? "alert" : "status"}
-            className={`stagger-item mt-6 border-2 p-4 font-sans text-xs ${
+            className={`stagger-item mt-6 border-2 p-4 ${
               bannerIsError
                 ? "border-red-700 bg-red-50 text-red-800"
                 : "border-forest bg-green-50 text-forest"
@@ -431,7 +425,6 @@ export function DemoPortal() {
             {banner}
           </div>
         ) : null}
-      </div>
     </div>
   );
 }
@@ -443,30 +436,30 @@ export function DemoPortal() {
  * invalid HTML.
  */
 const inputClass =
-  "w-full border border-ink bg-white px-3 py-2.5 text-sm text-ink transition-[color,background-color,border-color,transform,box-shadow,opacity] duration-300 focus:bg-paper focus:shadow-[4px_4px_0px_#1B3B2B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest";
+  "min-h-12 w-full border border-ink bg-white px-3 py-2.5 text-base text-ink transition-colors focus:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest";
 
 function Field({
   label,
   htmlFor,
   error,
   children,
+  wide = false,
 }: {
+  /** Spans both columns of the form. */
+  wide?: boolean;
   label: string;
   htmlFor: string;
   error?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div>
-      <label
-        htmlFor={htmlFor}
-        className="mb-1.5 block font-sans text-[11px] font-bold uppercase tracking-wider"
-      >
+    <div className={wide ? "sm:col-span-2" : undefined}>
+      <label htmlFor={htmlFor} className="mb-1.5 block text-[15px] font-bold">
         {label}
       </label>
       {children}
       {error ? (
-        <p role="alert" className="mt-1 font-sans text-[11px] text-red-700">
+        <p role="alert" className="mt-1 text-sm text-red-700">
           {error}
         </p>
       ) : null}

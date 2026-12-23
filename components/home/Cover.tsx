@@ -34,10 +34,10 @@ export function Cover({ cover, artists }: { cover: HomeCover; artists: string[] 
           id={episode.videoId}
           alt={`${artist} di studio Bicara Melodi`}
           priority
-          className="aspect-[2.05] sm:aspect-[2.6] lg:aspect-auto lg:h-[min(28.7vw,520px)]"
+          className="aspect-[2.05] sm:aspect-[2.6] lg:aspect-auto lg:h-[min(28.7vw,520px,52svh)]"
         />
       ) : (
-        <div className="relative aspect-[3/2] sm:aspect-[2.2] lg:aspect-auto lg:h-[min(36vw,560px)]">
+        <div className="relative aspect-[3/2] sm:aspect-[2.2] lg:aspect-auto lg:h-[min(36vw,560px,52svh)]">
           <Image
             src={story.leadImage ?? story.image}
             alt=""
@@ -50,7 +50,7 @@ export function Cover({ cover, artists }: { cover: HomeCover; artists: string[] 
         </div>
       )}
 
-      <div className="page-shell grid items-end gap-6 pt-7 pb-8 lg:grid-cols-[7fr_5fr] lg:gap-[5vw] lg:pt-9 lg:pb-11">
+      <div className="page-shell grid items-end gap-6 pt-7 pb-8 lg:grid-cols-[7fr_5fr] lg:items-start lg:gap-[5vw] lg:pt-[clamp(1.75rem,4.5svh,3rem)] lg:pb-11">
         {artist ? (
           <h1
             id="cover-title"

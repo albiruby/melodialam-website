@@ -173,6 +173,10 @@ harus berdiri sendiri.
 
 ---
 
+**Judul besar mengikuti tinggi layar.** Ukuran judul halaman memakai
+`clamp(min, min(Xvw, Ysvh), maks)` dan foto pembuka dibatasi `svh`, supaya di layar
+laptop yang pendek isi halaman sudah kelihatan tanpa scroll.
+
 ## 5. Katalog Utility
 
 Ini lapis "komponen" yang sebenarnya di sistem ini. Semuanya `@utility` di

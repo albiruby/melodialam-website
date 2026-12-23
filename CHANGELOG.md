@@ -15,6 +15,15 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+**Judul ikut tinggi layar dan Submit Karya baru (23 Des 2026)**
+
+- Judul besar dibatasi juga oleh tinggi layar, jadi isi halaman sudah kelihatan tanpa
+  scroll di laptop. Di monitor tinggi dan HP ukurannya tetap.
+- Di Terkini, judul berita utama berdampingan dengan fotonya.
+- Submit Karya mengikuti desain halaman lain; isi dan cara kirim formulir tetap.
+- Jarak di atas dan bawah judul halaman disamakan, thumbnail daftar Terkini seragam,
+  dan nama artis di Simak menempel ke keterangannya.
+
 **Field yang tidak dipakai dihapus (23 Des 2026)**
 
 - Panel hover kartu, label tautan kanan halaman Tonton, catatan panel hover artikel,

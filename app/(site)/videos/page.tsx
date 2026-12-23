@@ -75,9 +75,9 @@ export default async function VideosPage() {
     <div className="full-bleed">
       {/* The room goes dark and stays dark until the last session. */}
       <div className="bg-ink text-white">
-        <div className="page-shell pt-8 pb-14 lg:pt-12 lg:pb-24">
-          <header className="mb-7 grid items-end gap-x-[5vw] gap-y-4 lg:mb-10 lg:grid-cols-[7fr_5fr]">
-            <h1 className="-ml-[0.04em] font-display text-[clamp(3.25rem,9.4vw,8.5rem)] leading-[0.86] font-black tracking-[-0.05em]">
+        <div className="page-shell pt-[clamp(1.75rem,4.5svh,3rem)] pb-14 lg:pb-24">
+          <header className="mb-7 grid items-end gap-x-[4vw] gap-y-4 lg:mb-[clamp(1.75rem,4.5svh,3rem)] lg:grid-cols-[auto_minmax(17rem,1fr)]">
+            <h1 className="-ml-[0.04em] font-display text-[clamp(3.25rem,min(8vw,17svh),7.5rem)] text-balance leading-[0.86] font-black tracking-[-0.05em]">
               {copy.samsaraTitle}
             </h1>
             <p className="max-w-[28em] font-serif text-[1.1875rem] leading-[1.45] lg:text-[1.3125rem]">
