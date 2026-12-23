@@ -18,8 +18,12 @@ yang tersedia sebelum meminta yang baru.
 **Rujukan PRD:** Seksi 9 (UX, Visual, Interaction), `DEC-001`, `DEC-002`, `DEC-003`,
 `ACC-001`…`ACC-003`, `NFR-002`, `NFR-003`.
 
-> **Status:** gaya visual dan aturan interaksi sudah **dikunci** pemilik produk. Dokumen
-> ini mendokumentasikannya, bukan mengusulkan yang baru.
+> **Pembaruan 23 Des 2026:** beranda, halaman artikel, header, dan footer memakai desain
+> **Sampul dan Rubrik** ([ADR-0009](adr/0009-sampul-dan-rubrik.md)). Bagian §2, §3, §4, dan
+> §8 sudah mengikuti. Aturan kartu, tirai, dan baris video di §5 dan §6 sekarang hanya
+> berlaku untuk halaman indeks (`/stories`, `/videos`, `/bicara-melodi`, `/discover`).
+> `TopNews`, `Originals`, `DiscoverNews`, `SectionBar`, `PillarCards`, `SubmitLink`, dan
+> menu hamburger sudah dihapus.
 
 ---
 
@@ -65,9 +69,13 @@ dari token tersebut.
   --color-ink: #0d0d0d;
   --color-paper: #f6f5f2;
   --color-forest: #1b3b2b;
+  --color-rule: #d9d5cc;
+  --color-terakota: #b23f1c;
+  --color-kuning: #eab308;
 
-  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-red-hat-text), "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-red-hat), "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
 
   --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -81,7 +89,7 @@ tambahan.
 
 ## 3. Warna
 
-Hanya tiga warna merek. Tidak ada skala abu-abu khusus; `neutral-*` bawaan Tailwind
+Tiga warna dasar dan dua warna rubrik. Tidak ada skala abu-abu khusus; `neutral-*` bawaan Tailwind
 dipakai untuk teks sekunder.
 
 | Token | Nilai | Peran | Di mana dipakai |
@@ -89,7 +97,9 @@ dipakai untuk teks sekunder.
 | `ink` | `#0d0d0d` | Tinta utama, garis struktur, permukaan gelap | Teks badan, semua `border-ink`, latar kartu gelap |
 | `paper` | `#f6f5f2` | Permukaan kertas majalah | Latar kartu, hover state, background body alternatif |
 | `rule` | `#d9d5cc` | Garis rambut editorial | Header, footer, dan section bar |
-| `forest` | `#1b3b2b` | Aksen identitas | Tautan aktif, tombol `SUBMIT DEMO`, progress bar, aksen tirai |
+| `forest` | `#1b3b2b` | Aksen identitas | Tautan aktif, tombol `SUBMIT DEMO`, progress bar, aksen tirai, sampul |
+| `terakota` | `#b23f1c` | Warna rubrik Bicara Melodi, dari sofa studionya | Kartu episode, blok episode di artikel. Teks putih |
+| `kuning` | `#eab308` | Aksen, dari rak vinyl Samsara | Tombol putar, blok Submit, penanda menu aktif di HP. Selalu dengan teks `ink`, tidak pernah untuk teks di atas putih |
 
 ### 3.1 Kontras (`ACC-001`)
 
@@ -125,16 +135,16 @@ nilai arbitrary Tailwind dan sebaiknya dipakai.
 
 ## 4. Tipografi
 
-Dua wajah huruf, masing-masing dengan peran yang tidak tumpang tindih. Latar
-keputusannya ada di [ADR-0007](adr/0007-tipografi-inter-red-hat-display.md);
-revisi 30 Okt 2026 menghapus Instrument Serif dan JetBrains Mono.
+Tiga wajah huruf, masing-masing dengan peran yang tidak tumpang tindih. Latar
+keputusannya ada di [ADR-0009](adr/0009-sampul-dan-rubrik.md).
 
 | Slot | Wajah | Peran | Pemuatan | CSS variable |
 |---|---|---|---|---|
-| `font-sans` | **Inter** | Teks badan, label, tombol, navigasi, metadata, angka — default seluruh halaman | *Variable*, normal + italic | `--font-inter` |
-| `font-display` | **Red Hat Display** | Judul pajang terbesar: masthead **MELODI SAMSARA**, nama artis di indeks Bicara Melodi, judul artikel, drop cap | *Variable*, sumbu bobot penuh | `--font-red-hat` |
+| `font-sans` | **Red Hat Text** | Label, tombol, navigasi, metadata, angka — default seluruh halaman | *Variable*, normal + italic | `--font-red-hat-text` |
+| `font-display` | **Red Hat Display** | Semua judul dan nama artis. Di judul cerita, nama artis `900` dan kalimatnya `400` (`components/ArtistTitle.tsx`) | *Variable*, sumbu bobot penuh | `--font-red-hat` |
+| `font-serif` | **Source Serif 4** | Isi artikel (20px, 640px, rata kiri), ringkasan, dan teks pengantar | *Variable*, normal + italic | `--font-source-serif` |
 
-Keduanya dimuat di `app/layout.tsx` lewat `next/font/google` dengan
+Ketiganya dimuat di `app/layout.tsx` lewat `next/font/google` dengan
 `display: "swap"`, lalu dipasang sebagai kelas pada elemen `<html>`.
 `app/globals.css` hanya meneruskannya: blok `@theme` memetakan tiap variable ke
 satu slot Tailwind dengan fallback `"Helvetica Neue", Arial, sans-serif`.
@@ -157,7 +167,7 @@ nama artis.
 
 ### 4.2 Urutan pelepasan bobot
 
-Inter dan Red Hat Display memuat seluruh sumbu bobot, sehingga elemen memilih bobotnya
+Ketiga huruf memuat seluruh sumbu bobot, sehingga elemen memilih bobotnya
 sendiri. Konvensi yang dipakai kode saat ini: `300` untuk teks ringan, `400` teks badan,
 `600`/`700` penekanan, `800` sub-judul, `900`/`black` judul pajang dan label kecil yang
 harus berdiri sendiri.
@@ -384,17 +394,17 @@ pola yang bisa dipasang kembali.
 
 | Aspek | Nilai |
 |---|---|
-| Lebar maksimum konten | `1360px` (`max-w-[1360px]`) dengan `mx-auto` |
-| Padding halaman | `px-4`, menjadi `sm:px-8` |
+| Bingkai halaman | utility `page-shell`: maksimum `1440px`, padding `clamp(16px, 5vw, 72px)` |
+| Pita penuh | `.full-bleed` di dalam `<main>` melepas bingkai; tiap pita memasang `page-shell` sendiri |
 | Jarak antar-seksi | `space-y-20` di `<main>` |
 | Breakpoint yang dipakai | `sm` 640, `md` 768, `lg` 1024 (Tailwind bawaan) |
-| Grid beranda | Top News: lead 8 kolom + sidebar 4; More Top News 3 kolom |
-| Strip kurasi beranda | `grid-cols-1` → `lg:grid-cols-12` 6:6: 1 feature + 4 kartu 2×2 |
+| Terbaru di beranda | `lg:grid-cols-[7fr_5fr]`: satu cerita besar, satu sedang, tiga judul |
+| Discover di beranda | `grid-cols-2` (6 cover) → `lg:grid-cols-4` (8 cover) |
 | Grid `/stories` | `grid-cols-1` → `sm:grid-cols-2` → `lg:grid-cols-4`: 8 kartu `ArticleCard` |
 | Grid Discover `/discover` | Per section grup: `grid-cols-2` → `sm:grid-cols-3` → `lg:grid-cols-4` |
-| Blok "More" pada detail artikel | `grid-cols-1` → `sm:grid-cols-2` → `lg:grid-cols-3`: 3 kartu |
+| "Baca lagi" pada detail artikel | `grid-cols-1` → `lg:grid-cols-[5fr_4fr_3fr]`: 3 cerita |
 | Grid playlist `/videos` | `grid-cols-1` → `sm:grid-cols-2` → `lg:grid-cols-5` |
-| Sampul artikel | `aspect-[4/5]`, pada detail dibatasi `w-full max-w-md` dan dipusatkan |
+| Pembuka artikel | Foto lebar bila artisnya punya episode Bicara; selain itu judul dan crop cover berbagi dua kolom sama lebar |
 | Radius | `0` di mana-mana kecuali tombol Play (`rounded-full`) |
 | Garis | `border` = `1px`, `border-2` untuk pemisah struktural antar-seksi |
 | Bayangan | Hanya offset keras: `3px 3px`, `4px 4px`, `5px 5px`, `6px 6px 0`, dan `10px 10px 0` di panel modal |

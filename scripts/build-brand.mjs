@@ -171,11 +171,10 @@ async function emit(name, pipeline, note) {
 // 2. LOGO2/Melodi Alam Text Logo - Black.png — the lockup the site renders.
 //    [medallion][wordmark], supplied in black on transparency, emitted exactly
 //    as supplied: no recolouring, no re-spacing, and not split into parts. The
-//    masthead and both footer blocks render this one file, so it is the only
-//    asset written to public/brand/.
+//    masthead renders the black file and the dark footer the white one.
 // ---------------------------------------------------------------------------
-{
-  const abs = path.join(ROOT, "LOGO2", "Melodi Alam Text Logo - Black.png");
+for (const tone of ["Black", "White"]) {
+  const abs = path.join(ROOT, "LOGO2", `Melodi Alam Text Logo - ${tone}.png`);
   const { width, height, data, channels } = await measure(abs);
 
   let minX = width,
@@ -195,9 +194,9 @@ async function emit(name, pipeline, note) {
 
   const box = { left: minX, top: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
 
-  console.log(`\nMelodi Alam Text Logo - Black.png — lockup ${box.width}x${box.height}`);
+  console.log(`\nMelodi Alam Text Logo - ${tone}.png — lockup ${box.width}x${box.height}`);
 
-  await emit("melodi-alam-lockup-black.png", sharp(abs).extract(box), "as supplied");
+  await emit(`melodi-alam-lockup-${tone.toLowerCase()}.png`, sharp(abs).extract(box), "as supplied");
 }
 
 console.log(`\nwritten to public/brand/`);

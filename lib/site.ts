@@ -22,14 +22,13 @@ export const SITE = {
 export interface NavItem {
   href: string;
   label: string;
-  /** Small uppercase badge rendered after the label. */
 }
 
+/** Four verbs, the same ones the home cover uses for its three doors. */
 export const PRIMARY_NAV: NavItem[] = [
-  { href: "/", label: "Top News" },
-  { href: "/stories", label: "Stories" },
-  { href: "/bicara-melodi", label: "Bicara Melodi" },
-  { href: "/videos", label: "Melodi Samsara" },
+  { href: "/stories", label: "Baca" },
+  { href: "/videos", label: "Tonton" },
+  { href: "/bicara-melodi", label: "Simak" },
   { href: "/discover", label: "Discover" },
 ];
 

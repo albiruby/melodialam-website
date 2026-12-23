@@ -11,6 +11,11 @@ dokumennya tetap di Sanity sebagai arsip.
 > Menggantikan `PAYLOAD-INTEGRATION.md`, yang dihapus bersama seluruh kode Payload.
 > Latar belakang keputusan ada di [`adr/0008`](adr/0008-sanity-studio-menggantikan-payload.md).
 
+
+> **Pembaruan 23 Des 2026:** beranda tidak lagi memakai blok Top News dan Originals.
+> Sampulnya diambil dari episode Bicara Melodi dengan `order` terkecil yang artisnya juga
+> punya cerita dan video. Rinciannya di [ADR-0009](adr/0009-sampul-dan-rubrik.md).
+
 ---
 
 ## 1. Dua repo

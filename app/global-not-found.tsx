@@ -1,4 +1,4 @@
-import { Inter, Red_Hat_Display } from "next/font/google";
+import { Red_Hat_Display, Red_Hat_Text, Source_Serif_4 } from "next/font/google";
 import type { Metadata } from "next";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -14,15 +14,22 @@ import NotFound from "./(site)/not-found";
  * `app/not-found.tsx` still handles `notFound()` thrown inside a matched route.
  */
 
-const inter = Inter({
+const redHatText = Red_Hat_Text({
   subsets: ["latin"],
   style: ["normal", "italic"],
-  variable: "--font-inter",
+  variable: "--font-red-hat-text",
   display: "swap",
 });
 const redHatDisplay = Red_Hat_Display({
   subsets: ["latin"],
   variable: "--font-red-hat",
+  display: "swap",
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-source-serif",
   display: "swap",
 });
 
@@ -39,7 +46,7 @@ export default async function GlobalNotFound() {
     <html
       lang="id"
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${redHatDisplay.variable}`}
+      className={`${redHatText.variable} ${redHatDisplay.variable} ${sourceSerif.variable}`}
     >
       <body className="antialiased">
         <a
@@ -52,11 +59,15 @@ export default async function GlobalNotFound() {
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto max-w-[1360px] space-y-20 px-4 py-10 sm:px-8"
+          className="page-shell space-y-20 pt-10 pb-24"
         >
           <NotFound />
         </main>
         <SiteFooter settings={settings} />
+        <div
+          aria-hidden
+          className="h-[calc(3.75rem+env(safe-area-inset-bottom))] bg-ink lg:hidden"
+        />
       </body>
     </html>
   );

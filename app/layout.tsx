@@ -1,4 +1,4 @@
-import { Inter, Red_Hat_Display } from "next/font/google";
+import { Red_Hat_Display, Red_Hat_Text, Source_Serif_4 } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ScrollProgress } from "@/components/ScrollProgress";
@@ -12,20 +12,27 @@ import { jsonLdScript } from "@/lib/json-ld";
 import { getSiteSettings } from "@/lib/site-settings";
 
 /**
- * Two fonts only: Inter carries body copy, UI labels and metadata; Red Hat
- * Display carries the largest headings. Both are variable, so every element
- * picks its own weight from one file.
+ * Three faces, one job each: Red Hat Text for UI, labels and metadata; Red Hat
+ * Display for headlines and artist names; Source Serif 4 for anything read as
+ * running text. All variable, so every element picks its weight from one file.
  */
-const inter = Inter({
+const redHatText = Red_Hat_Text({
   subsets: ["latin"],
   style: ["normal", "italic"],
-  variable: "--font-inter",
+  variable: "--font-red-hat-text",
   display: "swap",
 });
 
 const redHatDisplay = Red_Hat_Display({
   subsets: ["latin"],
   variable: "--font-red-hat",
+  display: "swap",
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-source-serif",
   display: "swap",
 });
 
@@ -96,11 +103,11 @@ const siteJsonLd = jsonLdScript({
 /**
  * The site is light-only, so `colorScheme` is pinned rather than left to the OS.
  * That is what keeps form controls and scrollbars from rendering dark on a
- * machine set to dark mode. `themeColor` matches the paper surface.
+ * machine set to dark mode. `themeColor` matches the header.
  */
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#f6f5f2",
+  themeColor: "#ffffff",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -115,7 +122,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="id"
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${redHatDisplay.variable}`}
+      className={`${redHatText.variable} ${redHatDisplay.variable} ${sourceSerif.variable}`}
     >
       <body className="antialiased">
         <MotionRoot>
@@ -129,7 +136,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {/* RSS auto-discovery, for readers that look for it. */}
           <link rel="alternate" type="application/rss+xml" title="Melodi Alam" href="/rss.xml" />
           {/* First tab stop on every page, so a keyboard user can skip the
-              ticker, masthead and nav instead of walking through all of them. */}
+              masthead and nav instead of walking through them. */}
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:border-2 focus:border-ink focus:bg-white focus:px-4 focus:py-2 focus:font-sans focus:text-xs focus:font-bold focus:uppercase focus:tracking-wider focus:text-ink"
@@ -141,7 +148,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main
             id="main"
             tabIndex={-1}
-            className="mx-auto max-w-[1360px] scroll-mt-20 space-y-20 px-4 py-10 sm:px-8"
+            className="page-shell scroll-mt-20 space-y-20 pt-10 pb-24"
           >
             {children}
           </main>
@@ -150,7 +157,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               matching spacer to stay reachable above it. */}
           <div
             aria-hidden
-            className="h-[calc(3.5rem+env(safe-area-inset-bottom)+1px)] xl:hidden"
+            className="h-[calc(3.75rem+env(safe-area-inset-bottom))] bg-ink lg:hidden"
           />
           <WelcomeModal />
         </MotionRoot>

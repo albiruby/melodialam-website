@@ -90,7 +90,7 @@ Target yang **sudah diambil** dan tidak dibuka ulang:
 | ADR-0004 | Katalog video | Tetap artefak build-time, tidak masuk CMS |
 | ADR-0001 | Artikel | Route nyata `/stories/[slug]`; pemutar video tetap modal tanpa URL |
 | ADR-0006 | Test & hosting | Vitest (terpasang) + Playwright (belum); deploy ke Vercel |
-| — | Tipografi | Inter + Red Hat Display |
+| — | Tipografi | Red Hat Display + Red Hat Text + Source Serif 4 |
 
 **Constraint arsitektural yang membentuk struktur:**
 
@@ -305,7 +305,7 @@ graph TB
   end
 
   subgraph comp["components/"]
-    cards["ArticleCards · PillarCards · ArticleBody · VideoRow"]
+    cards["ArticleCards · StoryCard · ArticleBody · VideoRow"]
     shell["SiteHeader · SiteFooter · ScrollProgress"]
     client["Reveal · VideoModal · WatchLink · YoutubeThumb<br/>KurasiBrowser · DemoPortal"]
     motionc["motion/* (client)"]
@@ -559,7 +559,7 @@ privat), dan modul klien → modul yang memegang token.
 flowchart LR
   S["Sanity article<br/>(production)"] --> L["latestStories(8)<br/>lib/articles.ts:216"]
   F["lib/content-fallback.ts<br/>ARTICLES (fallback)"] --> L
-  L --> H["Beranda /<br/>7 pertama: lead h1 + sidebar + More Top News"]
+  L --> H["Beranda /<br/>sampul + 5 cerita Terbaru"]
   L --> ST["/stories<br/>8 kartu"]
   L --> SM["/sitemap.xml<br/>8 URL"]
   L --> RS["/rss.xml<br/>8 item"]
@@ -758,7 +758,7 @@ melodi-alam/
 │   │   ├── layout.tsx                Root layout: 4 font, MotionRoot, ScrollProgress,
 │   │   │                             skip-link, JSON-LD, SiteHeader, <main>,
 │   │   │                             SiteFooter, <Analytics />
-│   │   ├── page.tsx                  Beranda: Top News + Originals + Discover + Submit
+│   │   ├── page.tsx                  Beranda: Sampul + Terbaru + Samsara + Bicara + Shorts + Discover + Submit
 │   │   ├── not-found.tsx             404
 │   │   ├── stories/page.tsx          /stories — grid 8 ArticleCard
 │   │   ├── stories/[slug]/page.tsx   /stories/<slug> — detail artikel
@@ -784,12 +784,12 @@ melodi-alam/
 │   └── icon.png / apple-icon.png / favicon.ico   (generated, MOD-012)
 ├── components/
 │   ├── ArticleCards.tsx              ArticleCard (server)
-│   ├── home/                         TopNews, Originals, DiscoverNews, SectionBar, SubmitCTA
+│   ├── home/                         Cover, LatestStories, SamsaraSessions, BicaraEpisodes, ShortsRail, DiscoverWall, SubmitCTA
 │   ├── ArticleBody.tsx               PortableText + paragraf statis (server)
-│   ├── PillarCards.tsx               PillarCard (server)
+│   ├── StoryCard.tsx                 kartu dan judul cerita (server)
 │   ├── VideoRow.tsx                  Baris sesi (server)
 │   ├── SiteFooter.tsx · MelodiAlamLockup.tsx   (server)
-│   ├── SubmitLink.tsx                tombol ke /submit (server)
+│   ├── SessionPlayer.tsx             pemutar sesi di tempat (client)
 │   ├── SiteHeader.tsx · ScrollProgress.tsx   (client)
 │   ├── VideoModal.tsx · WatchLink.tsx · YoutubeThumb.tsx     (client)
 │   ├── KurasiBrowser.tsx · DemoPortal.tsx                    (client)
@@ -1015,8 +1015,8 @@ Berkas yang **dibaca langsung** untuk dokumen ini (semua di
 - `app/global-not-found.tsx` — 404 untuk URL asing (flag
   `experimental.globalNotFound`): dokumen HTML penuh dengan header,
   isi 404, dan footer; `app/not-found.tsx` menangani `notFound()` di route.
-- `app/(site)/page.tsx` — news-first: Top News (lead h1 + sidebar 3 + More
-  Top News 3), Originals, Discover (1 feature + 4), Submit; `latestStories(8)`,
+- `app/(site)/page.tsx` — sampul satu artis, Terbaru, Melodi Samsara, Bicara Melodi,
+  Shorts, Discover, Submit; `selectHomeContent()` memilih isinya dari `latestStories(8)`,
   `allVideos()`, `allInterviews()`, `allPillarPosts()`.
 - `app/(site)/stories/page.tsx` — `latestStories(8)`, grid 4 kolom,
   `titleFirst={i % 2 === 1}`, `cardCurtain.articleLabel/articleCta`.
@@ -1052,7 +1052,7 @@ Berkas yang **dibaca langsung** untuk dokumen ini (semua di
   `dash-reveal-prefix`, `video-action-reveal`), blok `prefers-reduced-motion`.
 - `components/*` — client: SiteHeader, ScrollProgress, Reveal, VideoModal,
   WatchLink, YoutubeThumb, KurasiBrowser, DemoPortal, motion/MotionRoot,
-  motion/RevealText, motion/CountUp. Server: PillarCards, VideoRow, SiteFooter,
+  motion/RevealText, motion/CountUp. Server: StoryCard, VideoRow, SiteFooter,
   MelodiAlamLockup.
 - `lib/*` — articles, content, taxonomy, sanity, sanity-server, sanity-preview,
   sanity-project, pillars, pillars-shared, videos, videos-page, interviews,

@@ -29,6 +29,9 @@ import { useState } from "react";
 /** Best first: HD and 16:9 without letterboxing. */
 const VARIANTS = ["maxresdefault", "sddefault", "hqdefault"] as const;
 
+/** Only the true 16:9 frames, for callers that crop into the picture. */
+const FULL_FRAMES = ["maxresdefault", "mqdefault"] as const;
+
 export function YoutubeThumb({
   id,
   className = "",
@@ -36,6 +39,9 @@ export function YoutubeThumb({
   width = 1280,
   height = 720,
   eager = false,
+  fullFrame = false,
+  priority = false,
+  alt = "",
 }: {
   /** Eleven-character YouTube video id. */
   id: string;
@@ -50,12 +56,18 @@ export function YoutubeThumb({
    * already looking at it; low priority keeps it from competing with the LCP.
    */
   eager?: boolean;
+  /** Skip the letterboxed 4:3 variants, whose black bars show up in a crop. */
+  fullFrame?: boolean;
+  /** This is the largest picture on the first screen. */
+  priority?: boolean;
+  alt?: string;
 }) {
+  const variants = fullFrame ? FULL_FRAMES : VARIANTS;
   const [step, setStep] = useState(0);
-  const variant = VARIANTS[Math.min(step, VARIANTS.length - 1)];
+  const variant = variants[Math.min(step, variants.length - 1)];
   const src = `https://i.ytimg.com/vi/${id}/${variant}.jpg`;
 
-  if (step >= VARIANTS.length) {
+  if (step >= variants.length) {
     return (
       <span
         aria-hidden
@@ -74,13 +86,17 @@ export function YoutubeThumb({
       src={src}
       // The browser picks the smallest variant that still covers the slot on
       // this device; the first entry is only a fallback for very old clients.
-      srcSet={`https://i.ytimg.com/vi/${id}/mqdefault.jpg 320w, https://i.ytimg.com/vi/${id}/hqdefault.jpg 480w, https://i.ytimg.com/vi/${id}/maxresdefault.jpg 1280w`}
+      srcSet={
+        fullFrame
+          ? undefined
+          : `https://i.ytimg.com/vi/${id}/mqdefault.jpg 320w, https://i.ytimg.com/vi/${id}/hqdefault.jpg 480w, https://i.ytimg.com/vi/${id}/maxresdefault.jpg 1280w`
+      }
       sizes={sizes}
-      alt=""
+      alt={alt}
       width={width}
       height={height}
-      loading={eager ? "eager" : "lazy"}
-      fetchPriority={eager ? "low" : "auto"}
+      loading={eager || priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : eager ? "low" : "auto"}
       decoding="async"
       // A missing variant (usually maxres on an old upload) steps down instead
       // of leaving a broken image.

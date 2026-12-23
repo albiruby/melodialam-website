@@ -40,9 +40,9 @@ export interface SiteArticle extends Article {
   imageWidth?: number;
   imageHeight?: number;
   /**
-   * A 3:2 crop for the Top News lead. Portrait covers keep their full frame on
-   * the article page; the home lead should not download the whole portrait
-   * just to crop it in CSS.
+   * A 3:2 crop from the top of the cover. Covers are Instagram posts with the
+   * headline set across the lower half, so the top is the part that is only
+   * photograph. Landscape slots use this and set their own headline.
    */
   leadImage?: string;
   /**
@@ -57,7 +57,7 @@ type BaseArticle = Omit<SiteArticle, "dateLabel">;
 
 /**
  * Newest first, matching the CMS query's `order(date desc)` — the home page
- * slices the head of this list for "Top News", so both sources keep the
+ * slices the head of this list, so both sources keep the
  * same order. Age labels are added later, inside the cached read.
  */
 const STATIC: BaseArticle[] = [...ARTICLES]
@@ -187,7 +187,7 @@ function fromCms(doc: CmsArticleDoc): BaseArticle | null {
     // then the shared placeholder.
     image: imageUrl(doc.image, { width: 1600 }) ?? doc.imagePath ?? PLACEHOLDER_IMAGE,
     leadImage:
-      imageUrl(doc.image, { width: 1600, height: 1067, fit: "crop" }) ?? undefined,
+      imageUrl(doc.image, { width: 1600, height: 1067, fit: "crop", crop: "top" }) ?? undefined,
     // A reel story is the exception to the feed-photo rule; anything the editor
     // has not marked counts as a feed photo.
     mediaType: doc.mediaType === "reel" ? ("reel" as const) : ("foto" as const),

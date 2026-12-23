@@ -15,6 +15,17 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+**Desain Sampul dan Rubrik (23 Des 2026)**
+
+- Beranda dibuka oleh sampul satu artis dengan tiga pintu: Baca, Tonton, Simak.
+  Artisnya dipilih dari urutan episode Bicara Melodi di Studio.
+- Sesi Melodi Samsara diputar langsung di beranda dan di halaman artikel.
+- Halaman artikel menyambung ke sesi dan episode milik artis yang sama.
+- Menu menjadi Baca, Tonton, Simak, dan Discover. Menu hamburger dihapus; tautan lain
+  ada di footer.
+- Warna `terakota` dan `kuning` ditambahkan. Inter diganti Red Hat Text, dan teks bacaan
+  memakai Source Serif 4. Rinciannya di `docs/adr/0009-sampul-dan-rubrik.md`.
+
 **Keamanan (14 Nov 2026)**
 
 - **F04/F05 — grant unggah audio sekali-pakai.** `POST /api/demos` kini

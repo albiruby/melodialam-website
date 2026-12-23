@@ -7,7 +7,7 @@
 
 | Atribut | Nilai |
 |---|---|
-| **Status** | `DITERIMA` — terimplementasi |
+| **Status** | `DIGANTI` oleh [ADR-0009](0009-sampul-dan-rubrik.md) (23 Des 2026) |
 | **Tanggal** | 14 Oktober 2026 |
 | **Pengambil keputusan** | Product Owner (arahan langsung saat pengembangan) |
 | **Terkait** | Seksi 9 PRD (UX/Visual), `DEC-001`, `FR-004`, `MET-01` |

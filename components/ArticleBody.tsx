@@ -36,7 +36,7 @@ const components: PortableTextComponents = {
             block carries no stored dimensions for next/image to lay out against.
           */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt={alt} className="w-full border border-ink" loading="lazy" />
+          <img src={src} alt={alt} className="w-full" loading="lazy" />
         </figure>
       );
     },
@@ -52,19 +52,14 @@ export function ArticleBody({
 }) {
   if (rich && rich.length > 0) {
     return (
-      <div className="article-prose mx-auto max-w-3xl">
+      <div className="article-prose max-w-[640px]">
         <PortableText value={rich as never} components={components} />
       </div>
     );
   }
 
   return (
-    <div className="article-prose mx-auto max-w-3xl space-y-5">
-      {/*
-        No per-paragraph classes: the opening drop cap is applied in
-        app/globals.css to `.article-prose > p:first-of-type`, so the static and
-        CMS paths get identical typography from one place.
-      */}
+    <div className="article-prose max-w-[640px]">
       {paragraphs.map((paragraph, i) => (
         <p key={i}>{paragraph}</p>
       ))}

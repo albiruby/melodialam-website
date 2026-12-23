@@ -1,37 +1,37 @@
+import { mentions, sameArtist, sessionArtist } from "./artist-match";
 import type { SiteArticle } from "./articles";
 import type { SiteInterview } from "./interviews";
-import type { PillarPost } from "./pillars-shared";
+import { coverFit, type PillarPost } from "./pillars-shared";
 import type { SiteVideo } from "./videos";
 
 /**
- * What The homepage shows, chosen once and passed down as plain props.
+ * What the home page shows, chosen once and passed down as plain props.
  *
- * The page itself should read like a homepage, not like a data layer: these
- * selectors keep the rules (which story leads, which session is on stage,
- * which posts make the mosaic) in one pure function that can be tested without
- * Sanity, Next or a browser.
- *
- * The counts are deliberately small. A landing page is an edit, not an index —
- * the full lists stay on /stories, /videos and /discover.
+ * These selectors keep the editorial rules in one pure function that can be
+ * tested without Sanity, Next or a browser. The counts are deliberately small:
+ * the full lists stay on /stories, /videos, /bicara-melodi and /discover.
  */
 
+export interface HomeCover {
+  /** Set when one artist has a story, a session and an episode at once. */
+  artist: string | null;
+  story: SiteArticle;
+  session: SiteVideo | null;
+  episode: SiteInterview | null;
+}
+
 export interface HomeContent {
-  /** The lead story; its title becomes the page h1. */
+  cover: HomeCover | null;
+  /** The large story under "Terbaru". */
   lead: SiteArticle | null;
-  /** Three stories in the right-hand "Latest" column. */
-  sidebar: SiteArticle[];
-  /** Three stories in the "More Top News" row. */
-  more: SiteArticle[];
-  /** The session on the dark stage. */
-  featured: SiteVideo | null;
-  /** Two more sessions, shown as the setlist under the stage. */
-  setlist: SiteVideo[];
-  /** The largest card in the Discover section. */
-  discoverFeature: PillarPost | null;
-  /** Four posts beside the feature, in a 2×2 grid. */
-  discoverRest: PillarPost[];
-  /** Four interview rows for the Bicara list inside Originals (three on mobile). */
-  interviews: SiteInterview[];
+  /** The medium story beside it. */
+  side: SiteArticle | null;
+  /** Three text-only headlines. */
+  headlines: SiteArticle[];
+  /** Melodi Samsara: the first one is on the big screen. */
+  sessions: SiteVideo[];
+  episodes: SiteInterview[];
+  discover: PillarPost[];
 }
 
 export interface HomeInput {
@@ -42,46 +42,42 @@ export interface HomeInput {
 }
 
 /**
- * Pick the homepage's content.
+ * The cover belongs to one artist we can read about, watch and listen to.
  *
- * The featured session prefers a CMS video that names its artists: a stage
- * section whose headline is a bare catalogue title reads like an archive, not
- * like an invitation. If no CMS video has that detail, the newest CMS video
- * wins, and the catalogue is the last resort.
- *
- * Feed posts without a cover are skipped. An empty 4:5 frame is worse than
- * one fewer card, and the section needs a photograph to work at all. The order
- * is the one returned by `allPillarPosts()` — Studio `order` first, then date —
- * so an editor can pin the five homepage picks without a schema change.
+ * Interviews are walked in Studio order, so an editor changes the cover by
+ * moving an episode up. When nobody has all three, the newest story takes the
+ * cover on its own.
  */
-export function selectHomeContent({
-  stories,
-  videos,
-  interviews,
-  discover,
-}: HomeInput): HomeContent {
-  const featured =
-    videos.find((video) => video.source === "cms" && video.featuring.length > 0) ??
-    videos.find((video) => video.source === "cms") ??
-    videos[0] ??
-    null;
+function selectCover({ stories, videos, interviews }: HomeInput): HomeCover | null {
+  for (const episode of interviews) {
+    const story = stories.find((item) => mentions(item.title, episode.artist));
+    const session = videos.find(
+      (video) => video.source === "cms" && sameArtist(sessionArtist(video), episode.artist),
+    );
+    if (story && session) return { artist: episode.artist, story, session, episode };
+  }
 
-  const setlist = featured
-    ? videos.filter((video) => video.id !== featured.id).slice(0, 2)
-    : [];
+  return stories[0] ? { artist: null, story: stories[0], session: null, episode: null } : null;
+}
 
-  const photos = discover.filter(
-    (post) => post.mediaType !== "reel" && Boolean(post.image),
-  );
+export function selectHomeContent(input: HomeInput): HomeContent {
+  const cover = selectCover(input);
+  const stories = input.stories.filter((story) => story.slug !== cover?.story.slug);
+
+  // The scraped catalogue is the last resort: its titles read like an archive.
+  const cms = input.videos.filter((video) => video.source === "cms");
+  const pool = cms.length > 0 ? cms : input.videos;
 
   return {
+    cover,
     lead: stories[0] ?? null,
-    sidebar: stories.slice(1, 4),
-    more: stories.slice(4, 7),
-    featured,
-    setlist,
-    discoverFeature: photos[0] ?? null,
-    discoverRest: photos.slice(1, 5),
-    interviews: interviews.slice(0, 4),
+    side: stories[1] ?? null,
+    headlines: stories.slice(2, 5),
+    sessions: pool.filter((video) => video.id !== cover?.session?.id).slice(0, 5),
+    episodes: input.interviews.filter((row) => row.slug !== cover?.episode?.slug).slice(0, 4),
+    // The covers carry their own headline, so only whole 4:5 frames qualify.
+    discover: input.discover
+      .filter((post) => post.mediaType !== "reel" && post.image && coverFit(post) === "cover")
+      .slice(0, 8),
   };
 }

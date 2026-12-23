@@ -20,8 +20,27 @@ export interface SiteInterview {
   headline: string;
   videoId: string;
   caption: string;
+  /** The topic in sentence case. Missing for an episode not listed below. */
+  deck?: string;
   source: "cms" | "static";
 }
+
+/**
+ * The CMS stores these headlines in capitals. Lowercasing them in code would
+ * break the names inside, so the same words are written out here by hand. An
+ * episode that is not listed shows its CMS headline as it is.
+ */
+const DECKS: Record<string, string> = {
+  "7Y2w6CwzYFQ": "Evolusi Float dari 3 Hari Untuk Selamanya sampai EP Constant Changes",
+  es2jVgV3A1Q: "Insecure, self-love, dan berdamai dengan diri sendiri",
+  AIcZqVHF6CA: "FILM. dan Manuskrip: menjembatani Gen Z dengan musik 2000-an",
+  Up1_eWr0iig: "Gemuruh riuh kehidupan dan perjalanan Semesta Nirvana",
+  Wu0EtT1tdiU: "Terjebak hubungan menyakitkan dan belum siap kehilangan",
+  QzTweFmwUig: "Band stoner Bogor yang dilirik media dan pendengar luar negeri",
+  "WN-Go-1hA68": "Dari band rock sampai jadi icon Pamulang",
+  _uqU8Q4Vwl8: "Menjiwai puisi, britpop dan menyelami The Beatles",
+  j5DjXbSSLoU: "Menjaga legacy Ade Paloh, formasi baru dan Paloh Pop",
+};
 
 const STATIC: SiteInterview[] = INTERVIEW_ROWS.map((row) => ({
   slug: row.slug,
@@ -29,6 +48,7 @@ const STATIC: SiteInterview[] = INTERVIEW_ROWS.map((row) => ({
   headline: row.headline,
   videoId: row.videoId,
   caption: row.caption,
+  deck: DECKS[row.videoId],
   source: "static",
 }));
 
@@ -79,6 +99,7 @@ export async function allInterviews(): Promise<SiteInterview[]> {
         headline: d.headline,
         videoId: d.youtubeId,
         caption: d.caption ?? "",
+        deck: DECKS[d.youtubeId],
         source: "cms" as const,
       }));
 

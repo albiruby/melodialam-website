@@ -135,7 +135,7 @@ Jumlah halaman statis berubah setiap kali rute ditambah atau dihapus; keluaran
 
 | Route | Isi |
 |---|---|
-| `/` | Beranda news-first: **Top News** (1 lead + 3 sidebar + 3 More Top News) + **Originals** + **Discover** + **Submit** |
+| `/` | Sampul satu artis + **Terbaru** + **Melodi Samsara** + **Bicara Melodi** + **Shorts** + **Discover** + **Submit** |
 | `/stories` | Halaman **Stories** — grid 4 kolom, 8 kartu; tanpa filter/pencarian |
 | `/stories/<slug>` | Satu artikel + blok "More {rubrik}" (3 kartu) + kartu sosial 1200×630 |
 | `/bicara-melodi` | Indeks wawancara Season 3 (9 episode) |

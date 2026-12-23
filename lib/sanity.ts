@@ -49,7 +49,7 @@ export const contentClient = createClient({
  */
 export function imageUrl(
   source: unknown,
-  options: { width?: number; height?: number; fit?: "max" | "crop" } = {},
+  options: { width?: number; height?: number; fit?: "max" | "crop"; crop?: "top" } = {},
 ): string | null {
   if (!source) return null;
 
@@ -62,6 +62,7 @@ export function imageUrl(
     // The builder is immutable: every call returns a new URL builder.
     if (options.width) builder = builder.width(options.width);
     if (options.height) builder = builder.height(options.height);
+    if (options.crop) builder = builder.crop(options.crop);
 
     return builder.url();
   } catch {

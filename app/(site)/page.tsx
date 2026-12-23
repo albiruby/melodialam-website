@@ -1,8 +1,12 @@
-import { DiscoverNews } from "@/components/home/DiscoverNews";
-import { Originals } from "@/components/home/Originals";
+import { BicaraEpisodes } from "@/components/home/BicaraEpisodes";
+import { Cover } from "@/components/home/Cover";
+import { DiscoverWall } from "@/components/home/DiscoverWall";
+import { LatestStories } from "@/components/home/LatestStories";
+import { SamsaraSessions } from "@/components/home/SamsaraSessions";
+import { ShortsRail } from "@/components/home/ShortsRail";
 import { SubmitCTA } from "@/components/home/SubmitCTA";
-import { TopNews } from "@/components/home/TopNews";
 import { VideoModal } from "@/components/VideoModal";
+import { artistNames } from "@/lib/artist-match";
 import { latestStories } from "@/lib/articles";
 import { selectHomeContent } from "@/lib/home";
 import { allInterviews } from "@/lib/interviews";
@@ -25,15 +29,12 @@ export const metadata = pageMetadata({
 });
 
 /**
- * The news-first homepage.
+ * Home: a cover, then one band per rubric.
  *
- * The lead story owns the h1 and the first screen. A Latest column and a
- * three-card More Top News row follow, then the two original programmes, the
- * curated selection, and the open call.
- *
- * The wrapper owns the mobile rhythm (48px between modules instead of 80px).
- * `VideoModal` is the only client mount, shared by the stage and the interview
- * list so both open the same player.
+ * Each rubric keeps the shape its material has: headlines for stories, one big
+ * screen for sessions, a coloured series for the podcast, a rail for vertical
+ * clips, a wall for feed covers. `VideoModal` is shared by the cover's doors and
+ * the podcast cards.
  */
 export default async function HomePage() {
   const [stories, videos, interviews, discover] = await Promise.all([
@@ -44,23 +45,29 @@ export default async function HomePage() {
   ]);
 
   const content = selectHomeContent({ stories, videos, interviews, discover });
+  const artists = artistNames(videos, interviews);
 
   return (
-    <div className="space-y-12 sm:space-y-20">
-      <TopNews lead={content.lead} sidebar={content.sidebar} more={content.more} />
+    <div className="full-bleed">
+      {content.cover ? (
+        <Cover cover={content.cover} artists={artists} />
+      ) : (
+        <h1 className="sr-only">{SITE.name}</h1>
+      )}
 
-      {content.featured || content.interviews.length > 0 ? (
-        <Originals
-          featured={content.featured}
-          setlist={content.setlist}
-          interviews={content.interviews}
+      {content.lead ? (
+        <LatestStories
+          lead={content.lead}
+          side={content.side}
+          headlines={content.headlines}
+          artists={artists}
         />
       ) : null}
 
-      {content.discoverFeature ? (
-        <DiscoverNews feature={content.discoverFeature} rest={content.discoverRest} />
-      ) : null}
-
+      {content.sessions.length > 0 ? <SamsaraSessions sessions={content.sessions} /> : null}
+      {content.episodes.length > 0 ? <BicaraEpisodes episodes={content.episodes} /> : null}
+      <ShortsRail />
+      {content.discover.length > 0 ? <DiscoverWall posts={content.discover} /> : null}
       <SubmitCTA />
 
       <VideoModal />

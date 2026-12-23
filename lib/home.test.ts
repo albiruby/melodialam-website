@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SiteArticle } from "./articles";
-import { selectHomeContent } from "./home";
+import { selectHomeContent, type HomeInput } from "./home";
 import type { SiteInterview } from "./interviews";
 import type { PillarPost } from "./pillars-shared";
 import type { SiteVideo } from "./videos";
@@ -77,153 +77,104 @@ function interview(slug: string): SiteInterview {
   };
 }
 
+const input = (part: Partial<HomeInput>): HomeInput => ({
+  stories: [],
+  videos: [],
+  interviews: [],
+  discover: [],
+  ...part,
+});
+
+const titled = (slug: string, title: string): SiteArticle => ({ ...article(slug), title });
+
 describe("selectHomeContent", () => {
-  it("takes the newest story as the lead and never repeats it below", () => {
-    const content = selectHomeContent({
-      stories: [article("a"), article("b"), article("c"), article("d")],
-      videos: [],
-      interviews: [],
-      discover: [],
-    });
+  const trio = input({
+    stories: [article("a"), titled("float", "Bedah EP Terbaru Float"), article("b")],
+    videos: [video("v1", "cms", ["Artis a"]), { ...video("v2"), title: "Float - Surrender" }],
+    interviews: [interview("a"), { ...interview("float"), artist: "Float" }],
+  });
 
+  it("gives the cover to an artist with a story, a session and an episode", () => {
+    const { cover } = selectHomeContent(trio);
+    expect(cover?.artist).toBe("Float");
+    expect(cover?.story.slug).toBe("float");
+    expect(cover?.session?.id).toBe("v2");
+    expect(cover?.episode?.slug).toBe("float");
+  });
+
+  it("does not repeat the cover package further down", () => {
+    const content = selectHomeContent(trio);
     expect(content.lead?.slug).toBe("a");
-    expect(content.sidebar.map((item) => item.slug)).toEqual(["b", "c", "d"]);
-    expect(content.more).toEqual([]);
+    expect(content.side?.slug).toBe("b");
+    expect(content.sessions.map((item) => item.id)).toEqual(["v1"]);
+    expect(content.episodes.map((item) => item.slug)).toEqual(["a"]);
   });
 
-  it("caps the sidebar and the More Top News row at three each", () => {
+  it("follows the Studio order when two artists qualify", () => {
     const content = selectHomeContent({
-      stories: Array.from({ length: 8 }, (_, i) => article(`s${i}`)),
-      videos: [],
-      interviews: [],
-      discover: [],
+      ...trio,
+      stories: [titled("endah", "Dua Dekade Endah N Rhesa"), ...trio.stories],
+      videos: [{ ...video("v3"), title: "Endah N Rhesa - Liburan Indie" }, ...trio.videos],
+      interviews: [...trio.interviews, { ...interview("endah"), artist: "Endah N Rhesa" }],
     });
-
-    expect(content.sidebar).toHaveLength(3);
-    expect(content.more).toHaveLength(3);
-    expect(content.more.map((item) => item.slug)).toEqual(["s4", "s5", "s6"]);
+    expect(content.cover?.artist).toBe("Float");
   });
 
-  it("caps the setlist at two sessions", () => {
-    const content = selectHomeContent({
-      stories: [],
-      videos: [
-        video("featured", "cms", ["Artis"]),
-        video("a"),
-        video("b"),
-        video("c"),
-      ],
-      interviews: [],
-      discover: [],
-    });
-
-    expect(content.featured?.id).toBe("featured");
-    expect(content.setlist.map((item) => item.id)).toEqual(["a", "b"]);
+  it("falls back to the newest story when nobody has all three", () => {
+    const content = selectHomeContent(input({ stories: [article("a"), article("b")] }));
+    expect(content.cover).toMatchObject({ artist: null, session: null, episode: null });
+    expect(content.cover?.story.slug).toBe("a");
+    expect(content.lead?.slug).toBe("b");
   });
 
-  it("prefers a CMS session that names its artists", () => {
-    const content = selectHomeContent({
-      stories: [],
-      videos: [
-        video("archive", "catalogue"),
-        video("cms-no-featuring", "cms"),
-        video("cms-with-featuring", "cms", ["Artis"]),
-      ],
-      interviews: [],
-      discover: [],
-    });
-
-    expect(content.featured?.id).toBe("cms-with-featuring");
-    expect(content.setlist.map((item) => item.id)).toEqual([
-      "archive",
-      "cms-no-featuring",
-    ]);
+  it("caps every list", () => {
+    const many = Array.from({ length: 12 }, (_, i) => `x${i}`);
+    const content = selectHomeContent(
+      input({
+        stories: many.map((slug) => article(slug)),
+        videos: many.map((id) => video(id)),
+        interviews: many.map(interview),
+        discover: many.map((id) => post(id)),
+      }),
+    );
+    expect(content.headlines.map((item) => item.slug)).toEqual(["x3", "x4", "x5"]);
+    expect(content.sessions).toHaveLength(5);
+    expect(content.episodes).toHaveLength(4);
+    expect(content.discover).toHaveLength(8);
   });
 
-  it("falls back to the newest CMS video, then the catalogue", () => {
-    const cms = selectHomeContent({
-      stories: [],
-      videos: [video("archive", "catalogue"), video("cms", "cms")],
-      interviews: [],
-      discover: [],
-    });
-    expect(cms.featured?.id).toBe("cms");
-
-    const archive = selectHomeContent({
-      stories: [],
-      videos: [video("archive", "catalogue")],
-      interviews: [],
-      discover: [],
-    });
-    expect(archive.featured?.id).toBe("archive");
-    expect(archive.setlist).toEqual([]);
+  it("uses the catalogue only when the CMS has no session", () => {
+    const mixed = [video("archive", "catalogue"), video("cms")];
+    expect(selectHomeContent(input({ videos: mixed })).sessions.map((v) => v.id)).toEqual(["cms"]);
+    expect(
+      selectHomeContent(input({ videos: [mixed[0]] })).sessions.map((v) => v.id),
+    ).toEqual(["archive"]);
   });
 
-  it("keeps feed photos with a cover, follows the editor order, and skips reels", () => {
-    const content = selectHomeContent({
-      stories: [],
-      videos: [],
-      interviews: [],
-      discover: [
-        post("old", { date: "2026-09-01" }),
-        post("new", { date: "2026-10-05" }),
-        post("reel", { mediaType: "reel", date: "2026-10-09" }),
-        post("no-image", { image: null, date: "2026-10-10" }),
-        post("older", { date: "2026-08-01" }),
-      ],
-    });
-
-    expect(content.discoverFeature?.id).toBe("old");
-    expect(content.discoverRest.map((item) => item.id)).toEqual(["new", "older"]);
-  });
-
-  it("caps the Discover grid at four posts", () => {
-    const content = selectHomeContent({
-      stories: [],
-      videos: [],
-      interviews: [],
-      discover: [
-        post("a", { date: "2026-10-05" }),
-        post("b", { date: "2026-10-04" }),
-        post("c", { date: "2026-10-03" }),
-        post("d", { date: "2026-10-02" }),
-        post("e", { date: "2026-10-01" }),
-        post("f", { date: "2026-09-30" }),
-      ],
-    });
-
-    expect(content.discoverFeature?.id).toBe("a");
-    expect(content.discoverRest.map((item) => item.id)).toEqual(["b", "c", "d", "e"]);
+  it("keeps whole feed covers in the editor's order", () => {
+    const content = selectHomeContent(
+      input({
+        discover: [
+          post("old", { date: "2026-09-01" }),
+          post("reel", { mediaType: "reel" }),
+          post("no-image", { image: null }),
+          { ...post("wide"), imageWidth: 1920, imageHeight: 1080 },
+          post("new", { date: "2026-10-05" }),
+        ],
+      }),
+    );
+    expect(content.discover.map((item) => item.id)).toEqual(["old", "new"]);
   });
 
   it("returns empty slots when the pool is empty", () => {
-    const content = selectHomeContent({
-      stories: [],
-      videos: [],
-      interviews: [],
-      discover: [],
-    });
-
-    expect(content).toEqual({
+    expect(selectHomeContent(input({}))).toEqual({
+      cover: null,
       lead: null,
-      sidebar: [],
-      more: [],
-      featured: null,
-      setlist: [],
-      discoverFeature: null,
-      discoverRest: [],
-      interviews: [],
-    });
-  });
-
-  it("shows at most four interview rows", () => {
-    const content = selectHomeContent({
-      stories: [],
-      videos: [],
-      interviews: [interview("a"), interview("b"), interview("c"), interview("d"), interview("e")],
+      side: null,
+      headlines: [],
+      sessions: [],
+      episodes: [],
       discover: [],
     });
-
-    expect(content.interviews.map((item) => item.slug)).toEqual(["a", "b", "c", "d"]);
   });
 });
