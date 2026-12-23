@@ -15,6 +15,11 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
 ## [Unreleased]
 
+**Field yang tidak dipakai dihapus (23 Des 2026)**
+
+- Panel hover kartu, label tautan kanan halaman Tonton, catatan panel hover artikel,
+  likes, dan jumlah tayangan dihapus dari Studio dan dari kueri situs.
+
 **Desain Sampul dan Rubrik (23 Des 2026)**
 
 - Beranda dibuka oleh sampul satu artis dengan tiga pintu: Baca, Tonton, Simak.

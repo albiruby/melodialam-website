@@ -46,8 +46,6 @@ export interface Article {
    * back to the editorial desk.
    */
   author?: string;
-  /** Teaser for the green hover curtain; `excerpt` is used when absent. */
-  note?: string;
   image: string;
   /**
    * Where the story came from: a feed photo (`foto`) or a reel (`reel`).

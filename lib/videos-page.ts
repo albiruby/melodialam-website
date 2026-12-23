@@ -24,7 +24,6 @@ export interface VideosPageCopy {
   samsaraTitle: string;
   /** null = let the page compute the live count note; "" = show nothing. */
   samsaraNote: string | null;
-  samsaraLinkLabel: string;
   playlistsTitle: string;
   /** null = let the page compute the live count note; "" = show nothing. */
   playlistsNote: string | null;
@@ -35,21 +34,19 @@ export interface VideosPageCopy {
 const STATIC: VideosPageCopy = {
   samsaraTitle: "Melodi Samsara",
   samsaraNote: null,
-  samsaraLinkLabel: "YouTube Channel",
   playlistsTitle: "Playlists",
   playlistsNote: null,
   source: "static",
 };
 
 const PAGE_QUERY = /* groq */ `*[_type == "videosPage"][0]{
-  samsaraTitle, samsaraNote, samsaraLinkLabel,
+  samsaraTitle, samsaraNote,
   playlistsTitle, playlistsNote
 }`;
 
 interface PageDoc {
   samsaraTitle?: string;
   samsaraNote?: string;
-  samsaraLinkLabel?: string;
   playlistsTitle?: string;
   playlistsNote?: string;
 }
@@ -83,7 +80,6 @@ export async function getVideosPageCopy(): Promise<VideosPageCopy> {
   return {
     samsaraTitle: or(doc.samsaraTitle, STATIC.samsaraTitle),
     samsaraNote: note(doc.samsaraNote),
-    samsaraLinkLabel: or(doc.samsaraLinkLabel, STATIC.samsaraLinkLabel),
     playlistsTitle: or(doc.playlistsTitle, STATIC.playlistsTitle),
     playlistsNote: note(doc.playlistsNote),
     source: "cms",

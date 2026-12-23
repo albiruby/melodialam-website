@@ -31,7 +31,6 @@ function video(
     title: `Sesi ${id}`,
     duration: "10:00",
     seconds: 600,
-    views: "1K",
     uploaded: "hari ini",
     featuring,
     venue: "Samsara Bogor",

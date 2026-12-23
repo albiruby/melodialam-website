@@ -187,23 +187,11 @@ kedua (`melodialam-sanity/sanity/structure.ts:12`).
 | Field | Tipe | Wajib | Batas | Arti |
 |---|---|---|---|---|
 | `name` | string | ya | 60 | Nama situs, mis. "MELODI ALAM"; copyright footer |
-| `cardCurtain` | object | tidak | — | Copy panel hijau saat kartu di-hover (lihat di bawah) |
-| `cardCurtain.articleLabel` | string | tidak | 24 | Label kanan atas kartu Stories. Kosong ⇒ "READ STORY" |
-| `cardCurtain.articleCta` | string | tidak | 40 | Tombol bawah panel. Kosong ⇒ "Buka Catatan Redaksi" |
 | `contactEmail` | string | tidak | 120 | Email redaksi; kosong ⇒ fallback situs |
 | `partnerEmail` | string | tidak | 120 | Email partnership; kosong ⇒ fallback situs |
 
-**`cardCurtain` sekarang hanya punya dua field: `articleLabel` + `articleCta`.**
-Field `featureLabel` dan `featureCta` **dihapus dari skema** (commit Studio
-`4cbde1e`) karena beranda berubah dari satu kartu hero penuh menjadi grid 2×2.
-Kueri sisi web (`lib/site-settings.ts:77`) juga hanya memproyeksi dua field itu,
-jadi field lama tidak pernah terpakai.
-
-> `[PERLU VERIFIKASI]` Dokumen `siteSettings` yang live di dataset masih
-> **memuat** kunci `cardCurtain.featureLabel` ("READ") dan
-> `cardCurtain.featureCta` ("Baca Artikel Penuh") sebagai sisa data lama.
-> Skema dan kueri sudah tidak mengenal keduanya, jadi tidak ada efek ke
-> tampilan — tapi dokumennya belum dibersihkan.
+`cardCurtain` dihapus dari skema dan kueri pada 23 Des 2026: panel hover pada kartu
+artikel sudah tidak ada. Dokumen lama di dataset mungkin masih menyimpannya.
 
 `url` dan `locale` **sengaja tidak ada** di sini: asal harus datang dari
 lingkungan (`NEXT_PUBLIC_SITE_URL`) supaya deployment pratinjau menghasilkan
@@ -219,7 +207,6 @@ canonical yang benar, dan locale adalah konstanta teknis.
 | `date` | date | ya | — | Tanggal terbit; dasar pengurutan dan `datePublished` JSON-LD |
 | `mediaType` | string (radio) | ya | `foto` \| `reel` | **Sumber cerita.** Bawaan `foto`. Lihat §4.2.2 |
 | `excerpt` | text | tidak | 300 | Dipakai di kartu, meta description, JSON-LD |
-| `note` | text | tidak | 300 | Teks panel hijau saat hover. Kosong ⇒ pakai `excerpt` |
 | `image` | image (hotspot) | tidak | — | Sampul terunggah |
 | `imagePath` | string | tidak | — | Path lokal sementara, mis. `/photos/dsc09408.webp`. Dipakai **hanya** kalau `image` kosong. disembunyikan di Studio kalau `image` terisi |
 | `body` | array (`block` + `image`) | tidak | — | Isi Portable Text |
@@ -295,7 +282,6 @@ scraping.
 | `title` | string | ya | 200 | Judul sesi |
 | `publishedAt` | datetime | ya | — | Tanggal terbit **sungguhan**, bukan string "3d ago". Umur video dihitung saat render sehingga label tidak pernah basi |
 | `durationSeconds` | number | tidak | ≥ 1 | Detik saja, mis. 816 untuk 13:36. Situs memformatnya |
-| `views` | number | tidak | ≥ 0 | Angka mentah, mis. 1800. Diperbarui manual |
 | `venue` | string (radio) | ya | 4 nilai | Program. Bawaan `Melodi Samsara` |
 | `featuring` | array of string | tidak | — | Nama artis, satu per tag |
 
@@ -334,7 +320,6 @@ Studio; situs merendernya di beranda (5 post foto terbaru) dan di `/discover`.
 | `title` | string | ya | 140 | Satu baris pembuka caption; muncul di kartu |
 | `mediaType` | string | tidak | `foto` \| `reel` | Jenis post. Bawaan `foto` |
 | `date` | date | tidak | — | Tanggal post |
-| `likes` | number | tidak | — | Perkiraan dari tampilan Instagram. **Tidak diproyeksi kueri situs** — dekoratif untuk editor |
 | `igUrl` | url | ya | — | Tautan post Instagram. Wajib — tanpa ini dokumen tidak dihitung |
 | `image` | image (hotspot) | tidak | — | Gambar post |
 | `order` | number | tidak | — | Urutan kurasi. Kosong ⇒ urut tanggal terbaru |
@@ -394,7 +379,6 @@ Copy untuk kepala bagian halaman Melodi Samsara. Di-pin di struktur Studio
 |---|---|---|---|---|---|
 | `samsaraTitle` | string | tidak | 60 | Judul bagian sesi — jadi `h1` halaman | "Melodi Samsara" |
 | `samsaraNote` | string | tidak | 60 | Catatan kecil di samping judul. **Kosong ⇒ dihitung otomatis** ("N sesi panggung") | — |
-| `samsaraLinkLabel` | string | tidak | 60 | Label tautan ke kanal YouTube (tanpa `↗`; panah dilepas 25 Okt 2026) | "YouTube Channel" |
 | `playlistsTitle` | string | tidak | 60 | Judul bagian playlist | "Playlists" |
 | `playlistsNote` | string | tidak | 60 | Catatan kecil. Kosong ⇒ dihitung otomatis ("5 playlist publik • melodialam") | — |
 
@@ -414,7 +398,7 @@ Perilaku `samsaraNote` punya **tiga** keadaan, bukan dua (`lib/videos-page.ts:60
 | Teks lain | Ditampilkan apa adanya | Teks itu apa adanya |
 
 Nilai live saat ini: `samsaraTitle: "Melodi Samsara"`,
-`samsaraLinkLabel: "YouTube Channel"`, `playlistsTitle: "Playlists"`,
+`playlistsTitle: "Playlists"`,
 `samsaraNote: ""` (kosong → catatan disembunyikan), `playlistsNote` belum diisi
 (→ dihitung otomatis).
 

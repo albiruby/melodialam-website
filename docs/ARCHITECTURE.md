@@ -475,8 +475,7 @@ Modul target (RENCANA — lihat §3.2 dan §13.3):
 
 - `getSiteSettings()` (`lib/site-settings.ts:101`) membaca singleton
   `siteSettings` dan jatuh ke konstanta di `lib/site.ts` / `lib/content-fallback.ts`.
-- `cardCurtain` masih dibaca dan masih ada di Studio, tetapi sejak 23 Des 2026 tidak
-  ditampilkan di halaman mana pun: panel hijau pada kartu artikel sudah dihapus.
+- `cardCurtain` tidak lagi dibaca; field-nya dihapus dari Studio pada 23 Des 2026.
 - `url` dan `locale` **tidak** ada di CMS: origin harus datang dari environment
   supaya deployment pratinjau menghasilkan canonical yang benar.
 - Angka kanal **tidak** ada di `siteSettings` — angka subscriber/view yang

@@ -27,8 +27,6 @@ export interface SiteVideo {
   /** Formatted, e.g. "13:36". */
   duration: string;
   seconds: number;
-  /** Formatted, e.g. "1.8K". */
-  views: string;
   /** Age label, computed at render — never a captured string. */
   uploaded: string;
   featuring: string[];
@@ -100,13 +98,6 @@ function formatAge(from: Date, now: Date): string {
   return `${Math.floor(days / 365)}y ago`;
 }
 
-/** 1800 → "1.8K", matching how the catalogue already writes it. */
-function formatViews(value: number): string {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
-  return String(value);
-}
-
 function formatDuration(seconds: number): string {
   if (!seconds) return "";
   const h = Math.floor(seconds / 3600);
@@ -138,7 +129,6 @@ function fromCatalogue(video: CatalogueVideo, now: Date): SiteVideo {
     title: video.title,
     duration: video.duration,
     seconds: video.seconds,
-    views: video.views,
     uploaded,
     featuring: video.featuring,
     venue: video.venue,
@@ -152,7 +142,6 @@ interface CmsVideoDoc {
   title?: string;
   publishedAt?: string;
   durationSeconds?: number;
-  views?: number;
   venue?: string;
   featuring?: string[];
 }
@@ -162,14 +151,12 @@ function fromCms(doc: CmsVideoDoc, now: Date): SiteVideo | null {
 
   const published = doc.publishedAt ? new Date(doc.publishedAt) : null;
   const seconds = typeof doc.durationSeconds === "number" ? doc.durationSeconds : 0;
-  const views = typeof doc.views === "number" ? doc.views : 0;
 
   return {
     id: doc.youtubeId,
     title: doc.title,
     duration: formatDuration(seconds),
     seconds,
-    views: formatViews(views),
     uploaded: published && !Number.isNaN(published.getTime()) ? formatAge(published, now) : "",
     featuring: Array.isArray(doc.featuring) ? doc.featuring : [],
     venue: doc.venue ?? "Arsip & Lainnya",
@@ -184,7 +171,6 @@ const VIDEO_FIELDS = /* groq */ `{
   title,
   publishedAt,
   durationSeconds,
-  views,
   venue,
   featuring
 }`;

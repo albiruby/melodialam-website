@@ -25,21 +25,12 @@ import { contentClient } from "./sanity";
 
 export const SETTINGS_TAG = "siteSettings";
 
-/** Copy for the green hover curtain that covers an article card. */
-export interface CardCurtainCopy {
-  /** Small top-right label on a Stories-page card. */
-  articleLabel: string;
-  /** Bottom "open the note" CTA on a Stories-page card. */
-  articleCta: string;
-}
-
 export interface SiteSettings {
   name: string;
   /** Where readers write about the site itself. */
   contactEmail: string;
   /** Where partnership offers go. */
   partnerEmail: string;
-  cardCurtain: CardCurtainCopy;
   /** Where the values came from, for the admin UI and for debugging. */
   source: "cms" | "static";
 }
@@ -48,26 +39,17 @@ const STATIC: SiteSettings = {
   name: SITE.name,
   contactEmail: "melodialam.ip@gmail.com",
   partnerEmail: "helfan@infia.co",
-  cardCurtain: {
-    articleLabel: "READ STORY",
-    articleCta: "Buka Catatan Redaksi",
-  },
   source: "static",
 };
 
 const SETTINGS_QUERY = /* groq */ `*[_type == "siteSettings"][0]{
   name,
-  cardCurtain{ articleLabel, articleCta },
   contactEmail,
   partnerEmail
 }`;
 
 interface SettingsDoc {
   name?: string;
-  cardCurtain?: {
-    articleLabel?: string;
-    articleCta?: string;
-  };
   contactEmail?: string;
   partnerEmail?: string;
 }
@@ -95,10 +77,6 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     name: or(doc.name, STATIC.name),
     contactEmail: or(doc.contactEmail, STATIC.contactEmail),
     partnerEmail: or(doc.partnerEmail, STATIC.partnerEmail),
-    cardCurtain: {
-      articleLabel: or(doc.cardCurtain?.articleLabel, STATIC.cardCurtain.articleLabel),
-      articleCta: or(doc.cardCurtain?.articleCta, STATIC.cardCurtain.articleCta),
-    },
     source: "cms",
   };
 }

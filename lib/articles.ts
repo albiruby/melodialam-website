@@ -85,7 +85,6 @@ const ARTICLE_FIELDS = /* groq */ `{
   date,
   author,
   excerpt,
-  note,
   mediaType,
   image,
   "imageWidth": image.asset->metadata.dimensions.width,
@@ -105,7 +104,6 @@ interface CmsArticleDoc {
   date?: string;
   author?: string;
   excerpt?: string;
-  note?: string;
   mediaType?: string;
   image?: unknown;
   imageWidth?: number;
@@ -180,9 +178,6 @@ function fromCms(doc: CmsArticleDoc): BaseArticle | null {
     dateISO: iso,
     author: typeof doc.author === "string" && doc.author.trim() ? doc.author.trim() : undefined,
     excerpt: typeof doc.excerpt === "string" ? doc.excerpt : "",
-    // Empty in the Studio means "not filled in", so the curtain falls back to
-    // the excerpt instead of rendering a blank panel.
-    note: typeof doc.note === "string" && doc.note.trim() ? doc.note.trim() : undefined,
     // An uploaded cover wins; then the carried-over local path from the import;
     // then the shared placeholder.
     image: imageUrl(doc.image, { width: 1600 }) ?? doc.imagePath ?? PLACEHOLDER_IMAGE,

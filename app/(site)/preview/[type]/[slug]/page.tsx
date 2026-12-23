@@ -39,7 +39,6 @@ const ARTICLE_QUERY = /* groq */ `*[_type == "article" && slug.current == $slug]
   category,
   date,
   excerpt,
-  note,
   image,
   imagePath,
   body
