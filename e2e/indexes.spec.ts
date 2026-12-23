@@ -87,7 +87,7 @@ test.describe("Index pages", () => {
     await expect(episode).toBeFocused();
   });
 
-  for (const path of ["/stories", "/stories/page/2", "/videos", "/bicara-melodi", "/discover"]) {
+  for (const path of ["/terkini", "/stories", "/stories/page/2", "/videos", "/bicara-melodi", "/discover"]) {
     test(`${path} fits a phone and a wide screen`, async ({ page }) => {
       for (const width of [360, 1024, 1920]) {
         await page.setViewportSize({ width, height: 900 });

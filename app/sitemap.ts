@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const pages: { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" | "yearly" }[] = [
     { path: "", priority: 1, changeFrequency: "daily" },
+    { path: "/terkini", priority: 0.9, changeFrequency: "daily" },
     { path: "/stories", priority: 0.9, changeFrequency: "daily" },
     ...Array.from({ length: Math.max(0, storyPages - 1) }, (_, i) => ({
       path: `/stories/page/${i + 2}`,

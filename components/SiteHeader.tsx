@@ -6,7 +6,7 @@ import { PRIMARY_NAV, SUBMIT_NAV } from "@/lib/site";
 import { MelodiAlamLockup } from "./MelodiAlamLockup";
 
 /**
- * The site chrome: one sticky bar, and four desks.
+ * The site chrome: one sticky bar, and five desks.
  *
  * From 1024px the desks sit in the bar. Below that they move to a fixed bar at
  * the bottom, within thumb reach, and the top keeps the lockup and Submit.
@@ -60,13 +60,13 @@ export function SiteHeader() {
         aria-label="Navigasi cepat"
         className="fixed inset-x-0 bottom-0 z-40 bg-ink pb-[env(safe-area-inset-bottom)] text-white lg:hidden"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {PRIMARY_NAV.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
-                className="flex h-[60px] items-center justify-center border-t-4 border-transparent pb-1 font-bold aria-[current]:border-kuning"
+                className="flex h-[60px] items-center justify-center border-t-4 border-transparent pb-1 text-sm font-bold min-[360px]:text-[15px] sm:text-base aria-[current]:border-kuning"
               >
                 {item.label}
               </Link>

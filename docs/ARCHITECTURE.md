@@ -1017,6 +1017,8 @@ Berkas yang **dibaca langsung** untuk dokumen ini (semua di
 - `app/(site)/page.tsx` — sampul satu artis, Terbaru, Melodi Samsara, Bicara Melodi,
   Shorts, Discover, Submit; `selectHomeContent()` memilih isinya dari `latestStories(8)`,
   `allVideos()`, `allInterviews()`, `allPillarPosts()`.
+- `app/(site)/terkini/page.tsx` — `selectTerkini()` (`lib/terkini.ts`): pilihan dari singleton
+  `terkiniPage`, atau giliran cerita, sesi, dan episode terbaru.
 - `app/(site)/stories/page.tsx` — `storyPage(1)`, cerita utama, `StoryIndex`, `StoryPager`.
 - `app/(site)/stories/[slug]/page.tsx` — `generateStaticParams`, `instant = false`,
   `generateMetadata`, JSON-LD Article + Breadcrumb, cover 4:5 `max-w-md`,

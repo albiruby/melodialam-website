@@ -26,6 +26,7 @@ export interface NavItem {
 
 /** Four verbs, the same ones the home cover uses for its three doors. */
 export const PRIMARY_NAV: NavItem[] = [
+  { href: "/terkini", label: "Terkini" },
   { href: "/stories", label: "Baca" },
   { href: "/videos", label: "Tonton" },
   { href: "/bicara-melodi", label: "Simak" },

@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
  * active state, and that the bar never covers the end of the footer.
  */
 
-const DESKS = ["Baca", "Tonton", "Simak", "Discover"];
+const DESKS = ["Terkini", "Baca", "Tonton", "Simak", "Discover"];
 
 test.beforeEach(async ({ page }) => {
   // Skip the first-visit welcome dialog; it is covered by its own spec and

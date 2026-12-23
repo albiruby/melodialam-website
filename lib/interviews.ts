@@ -22,6 +22,8 @@ export interface SiteInterview {
   caption: string;
   /** The topic in sentence case. Missing for an episode not listed below. */
   deck?: string;
+  /** YYYY-MM-DD, when the editor has filled it in. */
+  publishedAt?: string;
   source: "cms" | "static";
 }
 
@@ -63,7 +65,8 @@ const INTERVIEW_QUERY = /* groq */ `*[_type == "interview"] | order(coalesce(ord
   artist,
   headline,
   youtubeId,
-  caption
+  caption,
+  publishedAt
 }`;
 
 interface InterviewDoc {
@@ -72,6 +75,7 @@ interface InterviewDoc {
   headline?: string;
   youtubeId?: string;
   caption?: string;
+  publishedAt?: string;
 }
 
 /** Falls back to the artist name so a missing slug cannot break the key. */
@@ -106,6 +110,7 @@ export async function allInterviews(): Promise<SiteInterview[]> {
         videoId: d.youtubeId,
         caption: d.caption ?? "",
         deck: DECKS[d.youtubeId],
+        publishedAt: d.publishedAt,
         source: "cms" as const,
       }));
 

@@ -220,6 +220,7 @@ Tiap rubrik punya warna pembuka dan susunan sendiri, mengikuti bentuk kontennya.
 
 | Halaman | Pembuka | Susunan | Komponen |
 |---|---|---|---|
+| Terkini `/terkini` | Putih, judul berita pembuka raksasa | Pembuka, lima bernomor di pita `paper`, lalu daftar tanggal | `lib/terkini.ts` |
 | Baca `/stories` | `forest`, cerita terbaru | Cerita foto: sepasang lebar, lalu baris tiga. Cerita reel: cover 4:5 utuh di samping judul, di pita `paper` | `StoryIndex`, `StoryPager`, `StoryCard` |
 | Tonton `/videos` | `ink`, layar pemutar | Satu sesi di layar, dua belas di bawahnya, lalu Shorts dan daftar playlist | `SessionPlayer layout="library"`, `ShortsRail` |
 | Simak `/bicara-melodi` | `terakota`, episode terbaru | Season 3 sebagai baris nama dan foto; season lama di pita `ink`, dua kolom | `EpisodePhoto`, `WatchLink`, `VideoModal` |

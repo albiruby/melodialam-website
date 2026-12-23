@@ -136,6 +136,7 @@ Jumlah halaman statis berubah setiap kali rute ditambah atau dihapus; keluaran
 | Route | Isi |
 |---|---|
 | `/` | Sampul satu artis + **Terbaru** + **Melodi Samsara** + **Bicara Melodi** + **Shorts** + **Discover** + **Submit** |
+| `/terkini` | **Terkini**: berita pembuka, lima pilihan redaksi, dan yang baru masuk |
 | `/stories` | **Baca**: cerita utama lalu 7 cerita; halaman berikutnya di `/stories/page/<n>` |
 | `/stories/<slug>` | Satu artikel + blok "More {rubrik}" (3 kartu) + kartu sosial 1200×630 |
 | `/bicara-melodi` | **Simak**: episode terbaru, Season 3, dan season sebelumnya |

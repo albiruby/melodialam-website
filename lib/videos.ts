@@ -35,6 +35,8 @@ export interface SiteVideo {
   venue: string;
   url: string;
   source: "cms" | "catalogue";
+  /** The real publish date. Only CMS entries have one. */
+  publishedAt?: string;
 }
 
 export interface SitePlaylist {
@@ -173,6 +175,7 @@ function fromCms(doc: CmsVideoDoc, now: Date): SiteVideo | null {
     venue: doc.venue ?? "Arsip & Lainnya",
     url: `https://www.youtube.com/watch?v=${doc.youtubeId}`,
     source: "cms",
+    publishedAt: doc.publishedAt,
   };
 }
 

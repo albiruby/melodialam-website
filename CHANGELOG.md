@@ -28,6 +28,9 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 - Baca, Tonton, Simak, dan Discover mendapat susunan masing-masing dengan warna
   rubriknya. Sesi di Tonton diputar langsung di halaman; Simak memisahkan Season 3 dari
   season sebelumnya dan menautkan sesi live artis yang sama.
+- Halaman baru `/terkini` (menu Terkini): satu berita pembuka, lima pilihan, dan daftar
+  terbaru. Redaksi memilih isinya lewat dokumen "Halaman Terkini" di Studio; selama kosong,
+  halaman mengisi sendiri dari cerita, sesi, dan episode terbaru.
 - Perbaikan: bingkai halaman Tentang dan Submit hilang bila dibuka lewat menu dari
   beranda atau artikel.
 - Perbaikan: video terus berputar setelah pembaca pindah halaman.

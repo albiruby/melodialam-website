@@ -31,6 +31,7 @@ console.log(`Smoke test: ${base}\n`);
 // 1. Setiap rute menjawab.
 const routes = [
   "/",
+  "/terkini",
   "/stories",
   "/stories/page/2",
   "/discover",
