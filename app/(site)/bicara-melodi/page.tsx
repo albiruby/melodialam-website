@@ -1,10 +1,17 @@
-import Link from "next/link";
-import { Reveal } from "@/components/motion/Reveal";
-import { VideoModal, WatchButton } from "@/components/VideoModal";
-import { YoutubeThumb } from "@/components/YoutubeThumb";
-import { allInterviews } from "@/lib/interviews";
+import { EpisodePhoto } from "@/components/EpisodePhoto";
+import { SectionHeading } from "@/components/SectionHeading";
+import { VideoModal } from "@/components/VideoModal";
+import { WatchLink } from "@/components/WatchLink";
+import {
+  episodeCode,
+  episodeLabel,
+  episodeTopic,
+  sameArtist,
+  sessionArtist,
+} from "@/lib/artist-match";
+import { allInterviews, type SiteInterview } from "@/lib/interviews";
 import { pageMetadata } from "@/lib/page-metadata";
-import { allVideos, videoById } from "@/lib/videos";
+import { allVideos, videoById, type SiteVideo } from "@/lib/videos";
 
 export const metadata = pageMetadata({
   title: "Bicara Melodi",
@@ -14,87 +21,177 @@ export const metadata = pageMetadata({
   image: "/og-bicara.png",
 });
 
+/** The season being filmed now, in the orange room. */
+const CURRENT_SEASON = 3;
+
+interface Episode {
+  id: string;
+  artist: string;
+  topic: string;
+  label: string | null;
+  duration: string | null;
+  /** False for the earlier seasons, which were filmed in another room. */
+  current: boolean;
+  /** The same artist's Melodi Samsara session, when there is one. */
+  session: SiteVideo | undefined;
+}
+
+function toEpisode(row: SiteInterview, videos: SiteVideo[]): Episode {
+  const video = videoById(videos, row.videoId);
+  const { season, episode } = episodeCode(video?.title ?? "");
+  // An episode newer than the catalogue has no video entry yet, so it counts
+  // as current.
+  const current = !video || season === CURRENT_SEASON;
+  const number = episodeLabel(row.caption) ?? (episode ? `Ep. ${episode}` : null);
+
+  return {
+    id: row.videoId,
+    artist: row.artist,
+    topic: row.deck ?? episodeTopic(row.headline, row.artist),
+    label: current || !season ? number : [`Season ${season}`, number].filter(Boolean).join(", "),
+    duration: video?.duration || null,
+    current,
+    session: videos.find(
+      (item) => item.source === "cms" && sameArtist(sessionArtist(item), row.artist),
+    ),
+  };
+}
+
+const details = (episode: Episode) => [episode.label, episode.duration].filter(Boolean).join(", ");
+
+/** Simak: the series as a guest list, one face and one name at a time. */
 export default async function BicaraMelodiPage() {
-  // The curated index comes from Sanity, and each row's stats from the video it
-  // points at — so nothing on this page is hand-written twice.
   const [interviews, videos] = await Promise.all([allInterviews(), allVideos()]);
-  const rows = interviews.map((row) => ({ row, video: videoById(videos, row.videoId) }));
+  const [latest, ...rest] = interviews.map((row) => toEpisode(row, videos));
+  const current = rest.filter((episode) => episode.current);
+  const earlier = rest.filter((episode) => !episode.current);
 
   return (
-    <div>
-      <h1 className="pb-4 text-4xl tracking-tight sm:text-5xl">Bicara Melodi</h1>
-
-      <Reveal className="editorial-paper border border-ink p-5 sm:p-10">
-      {/* Index header */}
-      <div className="grid grid-cols-3 items-center border-b border-ink pb-4 text-[11px] font-bold uppercase tracking-wider">
-        <div>Interview &amp; Session</div>
-        <div />
-        <div className="text-right">
-          <a
-            href="https://www.youtube.com/@melodialam/videos"
-            target="_blank"
-            rel="noreferrer"
-            className="nav-link-anim hover:text-forest"
-          >
-            Bicara Melodi S3
-          </a>
+    <div className="full-bleed">
+      <header className="bg-terakota text-white">
+        <div className="page-shell pt-8 pb-7 lg:pt-12 lg:pb-9">
+          <h1 className="-ml-[0.04em] font-display text-[clamp(3.5rem,13vw,12rem)] leading-[0.84] font-black tracking-[-0.05em]">
+            Bicara Melodi
+          </h1>
         </div>
-      </div>
-
-      {/* Typographic rows */}
-      <div className="divide-y divide-ink border-b border-ink">
-        {rows.map(({ row, video }) => (
-          <article
-            key={row.slug}
-            className="group -mx-3 flex cursor-pointer flex-col items-start justify-between gap-6 px-3 py-7 transition-[color,background-color,border-color,transform,box-shadow,opacity] duration-500 hover:bg-white md:flex-row md:items-center"
-          >
-            <div className="max-w-3xl transition-transform duration-500 group-hover:translate-x-3">
-              <h2 className="mb-1 font-display text-4xl leading-none tracking-tight text-ink sm:text-6xl">
-                {row.artist}
-              </h2>
-              <p className="text-2xl font-extrabold uppercase leading-[0.94] tracking-tight text-ink transition-colors duration-300 group-hover:text-forest sm:text-5xl">
-                {row.headline}
-              </p>
-              {video ? (
-                <p className="mt-2 font-sans text-[10px] uppercase text-neutral-600">
-                  {video.duration} • {video.uploaded}
+        {latest ? (
+          <>
+            <EpisodePhoto
+              id={latest.id}
+              alt={`${latest.artist} di studio Bicara Melodi`}
+              priority
+              className="aspect-[2.05] sm:aspect-[2.6] lg:aspect-auto lg:h-[min(28.7vw,520px)]"
+            />
+            <div className="page-shell grid items-end gap-x-[5vw] gap-y-6 pt-7 pb-10 lg:grid-cols-[7fr_5fr] lg:pt-10 lg:pb-14">
+              <div>
+                <h2 className="font-display text-[clamp(2.75rem,6vw,5.5rem)] leading-[0.92] font-black tracking-[-0.045em]">
+                  {latest.artist}
+                </h2>
+                <p className="mt-4 max-w-[28em] font-serif text-[1.1875rem] leading-[1.45] lg:text-[1.3125rem]">
+                  {latest.topic}
                 </p>
-              ) : null}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-7 gap-y-3 lg:justify-end">
+                <WatchLink
+                  id={latest.id}
+                  title={`${latest.artist} di Bicara Melodi`}
+                  className="inline-flex min-h-12 items-center bg-ink px-6 font-bold transition-colors hover:bg-forest"
+                >
+                  {latest.label ? `Simak ${details(latest)}` : "Simak obrolannya"}
+                </WatchLink>
+                <SessionLink episode={latest} />
+              </div>
             </div>
+          </>
+        ) : null}
+      </header>
 
-            <div className="flex shrink-0 flex-col items-end self-end md:self-center">
-              <WatchButton
-                id={row.videoId}
-                title={`${row.artist} — ${row.headline}`}
-                className="h-28 w-40 overflow-hidden border border-ink bg-neutral-300 transition-[color,background-color,border-color,transform,box-shadow,opacity] duration-500 group-hover:shadow-[5px_5px_0px_#0D0D0D] md:h-28 md:w-40"
-              >
-                <YoutubeThumb
-                  id={row.videoId}
-                  className="editorial-img h-full w-full object-cover"
-                  sizes="160px"
-                  width={480}
-                  height={270}
-                />
-              </WatchButton>
-              <span className="mt-1.5 font-sans text-sm italic text-neutral-600 transition-colors group-hover:text-forest">
-                ({row.caption})
-              </span>
-            </div>
-          </article>
-        ))}
-      </div>
+      {current.length > 0 ? (
+        <section aria-labelledby="season-title" className="page-shell py-14 lg:py-24">
+          <SectionHeading id="season-title" title={`Season ${CURRENT_SEASON}`} />
+          <ul className="border-b border-ink">
+            {current.map((episode) => (
+              <li key={episode.id} className="border-t border-ink pt-5 pb-7 lg:py-6">
+                <WatchLink
+                  id={episode.id}
+                  title={`${episode.artist} di Bicara Melodi`}
+                  className="group grid gap-x-[5vw] gap-y-5 lg:grid-cols-[5fr_7fr]"
+                >
+                  <div className="flex flex-col justify-between gap-4">
+                    <h3 className="font-display text-[clamp(2.75rem,5vw,4.5rem)] leading-[0.92] font-black tracking-[-0.045em] decoration-4 underline-offset-8 group-hover:underline">
+                      {episode.artist}
+                    </h3>
+                    <p className="text-lg leading-snug">
+                      {episode.topic}
+                      <span className="mt-1 block text-neutral-600">{details(episode)}</span>
+                    </p>
+                  </div>
+                  <EpisodePhoto
+                    id={episode.id}
+                    alt=""
+                    className="aspect-[2.2] max-lg:order-first sm:aspect-[3.1]"
+                  />
+                </WatchLink>
+                {episode.session ? (
+                  <div className="mt-2 grid gap-x-[5vw] lg:grid-cols-[5fr_7fr]">
+                    <SessionLink episode={episode} className="justify-self-start lg:col-start-2" />
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
-      <div className="flex flex-wrap items-center justify-end gap-4 pt-5 text-xs font-sans text-neutral-600">
-        <Link
-          href="/videos"
-          className="nav-link-anim font-bold uppercase tracking-wider text-ink transition-colors hover:text-forest"
-        >
-          Lihat semua video
-        </Link>
-      </div>
+      {earlier.length > 0 ? (
+        <section aria-labelledby="earlier-title" className="bg-ink text-white">
+          <div className="page-shell py-14 lg:py-24">
+            <SectionHeading id="earlier-title" title="Season sebelumnya" />
+            <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:gap-y-14">
+              {earlier.map((episode) => (
+                <li key={episode.id}>
+                  <WatchLink
+                    id={episode.id}
+                    title={`${episode.artist} di Bicara Melodi`}
+                    className="group block focus-visible:outline-kuning"
+                  >
+                    <EpisodePhoto id={episode.id} alt="" className="aspect-[2.2] lg:aspect-[2.6]" />
+                    <h3 className="mt-4 font-display text-[clamp(2.25rem,3.6vw,3.25rem)] leading-[0.95] font-black tracking-[-0.04em] decoration-4 underline-offset-8 group-hover:underline">
+                      {episode.artist}
+                    </h3>
+                    <p className="mt-2 text-lg leading-snug">{episode.topic}</p>
+                    <p className="mt-1 text-white/75">{details(episode)}</p>
+                  </WatchLink>
+                </li>
+              ))}
+            </ul>
+            <a
+              href="https://www.youtube.com/playlist?list=PL3hstHxZXaocRJUKWcGmt9j4RD1e5V5bg"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-12 inline-flex min-h-12 items-center bg-kuning px-6 font-bold text-ink transition-colors hover:bg-white focus-visible:outline-kuning lg:mt-16"
+            >
+              Semua episode di YouTube
+            </a>
+          </div>
+        </section>
+      ) : null}
 
       <VideoModal />
-    </Reveal>
     </div>
+  );
+}
+
+/** The other half of the visit: the same guest, playing. */
+function SessionLink({ episode, className = "" }: { episode: Episode; className?: string }) {
+  if (!episode.session) return null;
+  return (
+    <WatchLink
+      id={episode.session.id}
+      title={`${episode.artist} di Melodi Samsara`}
+      className={`inline-flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4 ${className}`.trim()}
+    >
+      {`Tonton ${episode.artist} main live, ${episode.session.duration}`}
+    </WatchLink>
   );
 }

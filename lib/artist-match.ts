@@ -146,3 +146,17 @@ export function artistNames(
     ]),
   ];
 }
+
+/**
+ * Season and episode number as the YouTube title writes them:
+ * "... | Bicara Melodi S2 | EP59". The Studio caption only has the number, and
+ * only for some episodes.
+ */
+export function episodeCode(title: string): { season: number | null; episode: number | null } {
+  const season = title.match(/\bS(\d+)\b/);
+  const episode = title.match(/\bEP\.?\s*(\d+)/i);
+  return {
+    season: season ? Number(season[1]) : null,
+    episode: episode ? Number(episode[1]) : null,
+  };
+}

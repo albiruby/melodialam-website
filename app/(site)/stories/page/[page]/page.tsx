@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Reveal } from "@/components/motion/Reveal";
-import { StoriesGrid } from "@/components/StoriesGrid";
+import { StoryIndex, StoryPager } from "@/components/StoryIndex";
+import { artistNames } from "@/lib/artist-match";
+import { allInterviews } from "@/lib/interviews";
 import { pageMetadata } from "@/lib/page-metadata";
-import { getSiteSettings } from "@/lib/site-settings";
 import { storyPage } from "@/lib/story-pages";
+import { allVideos } from "@/lib/videos";
 
 /**
  * Page 2 and on.
@@ -25,9 +25,9 @@ export async function generateMetadata(props: {
 }): Promise<Metadata> {
   const { page } = await props.params;
   return pageMetadata({
-    title: `Stories — halaman ${page}`,
+    title: `Baca, halaman ${page}`,
     description:
-      "Halaman lanjutan Stories Melodi Alam: esai skena musik, catatan wawancara, dan liputan panggung.",
+      "Halaman lanjutan cerita Melodi Alam: esai skena musik, catatan wawancara, dan liputan panggung.",
     path: `/stories/page/${page}`,
     image: "/og-stories.png",
   });
@@ -44,46 +44,27 @@ export default async function StoriesPaginatedPage(props: {
   // empty body in this setup, which is worse than either.
   if (!Number.isInteger(page) || page < 2) notFound();
 
-  const [{ articles, pages }, settings] = await Promise.all([storyPage(page), getSiteSettings()]);
+  const [{ articles, pages }, videos, interviews] = await Promise.all([
+    storyPage(page),
+    allVideos(),
+    allInterviews(),
+  ]);
   if (page > pages || articles.length === 0) notFound();
 
-  const previous = page === 2 ? "/stories" : `/stories/page/${page - 1}`;
-  const next = page < pages ? `/stories/page/${page + 1}` : null;
-
   return (
-    <Reveal>
-      <div className="flex items-baseline justify-between pb-4">
-        <h1 className="text-4xl tracking-tight sm:text-5xl">Stories</h1>
-        <span className="font-sans text-[11px] uppercase tracking-wider text-neutral-600">
-          Halaman {page} dari {pages}
-        </span>
-      </div>
-
-      <StoriesGrid articles={articles} settings={settings} />
-
-      <div className="flex items-center justify-between border-b border-ink py-3 font-sans text-[11px] uppercase tracking-wider">
-        <Link
-          href={previous}
-          className="nav-link-anim font-bold text-ink transition-colors hover:text-forest"
-        >
-          ← Sebelumnya
-        </Link>
-        {next ? (
-          <Link
-            href={next}
-            className="nav-link-anim inline-flex min-h-9 items-center py-2 font-bold text-ink transition-colors hover:text-forest"
-          >
-            Berikutnya →
-          </Link>
-        ) : (
-          <Link
-            href="/stories"
-            className="nav-link-anim inline-flex min-h-9 items-center py-2 font-bold text-ink transition-colors hover:text-forest"
-          >
-            Kembali ke halaman 1
-          </Link>
-        )}
-      </div>
-    </Reveal>
+    <div className="full-bleed">
+      <header className="bg-forest text-white">
+        <div className="page-shell flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-8 pb-7 lg:pt-12 lg:pb-10">
+          <h1 className="-ml-[0.04em] font-display text-[clamp(4rem,10vw,9rem)] leading-[0.8] font-black tracking-[-0.05em]">
+            Baca
+          </h1>
+          <p className="font-serif text-[1.3125rem]">
+            Halaman {page} dari {pages}
+          </p>
+        </div>
+      </header>
+      <StoryIndex articles={articles} artists={artistNames(videos, interviews)} />
+      <StoryPager page={page} pages={pages} />
+    </div>
   );
 }

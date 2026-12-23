@@ -146,10 +146,33 @@
 }
 
 /* Home and article pages run bands of colour from edge to edge, so `main`
-   steps out of the way and each band sets its own page-shell. */
-main:has(.full-bleed) {
+   steps out of the way and each band sets its own page-shell. Next keeps the
+   pages you just left in the DOM with an inline `display: none`; those must not
+   take the frame away from the page on screen. */
+main:has(> .full-bleed:not([style*="display: none"])) {
   max-width: none;
   padding: 0;
+}
+
+/* One row of vertical clips that scrolls sideways and starts on the same left
+   edge as `page-shell`. */
+@utility rail {
+  --rail-edge: max(clamp(16px, 5vw, 72px), calc((100vw - 1296px) / 2));
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 46vw;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--rail-edge);
+  scrollbar-width: thin;
+  padding-inline: var(--rail-edge);
+  padding-bottom: 1rem;
+
+  @media (min-width: 640px) {
+    grid-auto-columns: clamp(190px, 17.4vw, 250px);
+    gap: 1rem;
+  }
 }
 
 /*
@@ -181,38 +204,6 @@ main:has(.full-bleed) {
   &::-webkit-scrollbar {
     display: none;
   }
-}
-
-/* --- Outline typography ------------------------------------------------ */
-
-@utility text-outline-ink {
-  color: transparent;
-  -webkit-text-stroke: 1.5px #0d0d0d;
-  transition:
-    color 0.45s var(--ease-editorial),
-    -webkit-text-stroke 0.45s var(--ease-editorial),
-    transform 0.45s var(--ease-editorial);
-
-  &:hover,
-  &:focus-visible {
-    color: #0d0d0d;
-    -webkit-text-stroke: 0 transparent;
-    transform: translateX(-6px);
-  }
-}
-
-@utility text-outline-muted {
-  color: transparent;
-  -webkit-text-stroke: 1px #737373;
-  transition:
-    -webkit-text-stroke 0.35s var(--ease-editorial),
-    color 0.35s var(--ease-editorial);
-}
-
-.group:hover .text-outline-muted,
-.group:focus-within .text-outline-muted {
-  -webkit-text-stroke: 1.5px var(--color-forest);
-  color: var(--color-forest);
 }
 
 /* --- Marquee -----------------------------------------------------------
@@ -252,206 +243,6 @@ main:has(.full-bleed) {
 @utility stagger-item {
   opacity: 0;
   animation: cardEntrance 0.65s var(--ease-editorial) forwards;
-}
-
-/* --- Editorial link underline ------------------------------------------ */
-
-@utility nav-link-anim {
-  position: relative;
-
-  &::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -3px;
-    width: 100%;
-    height: 1.5px;
-    background-color: var(--color-forest);
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 0.4s var(--ease-editorial);
-  }
-
-  &:hover::after {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-}
-
-/* --- Brutalist card lift ----------------------------------------------- */
-
-@utility brutalist-card {
-  transition:
-    transform 0.4s var(--ease-editorial),
-    box-shadow 0.4s var(--ease-editorial),
-    background-color 0.35s ease;
-
-  &:hover {
-    transform: translate(-4px, -4px);
-    box-shadow: 6px 6px 0 #0d0d0d;
-  }
-}
-
-/* --- Image zoom -------------------------------------------------------- */
-
-@utility editorial-img {
-  transition:
-    transform 0.75s var(--ease-editorial),
-    filter 0.6s var(--ease-editorial);
-}
-
-.group:hover .editorial-img,
-.group:focus-within .editorial-img {
-  transform: scale(1.06);
-}
-
-/* --- Hover curtain ----------------------------------------------------- */
-
-@utility hover-reveal-box {
-  position: relative;
-  overflow: hidden;
-}
-
-@utility hover-reveal-curtain {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgb(13 13 13 / 0.94) 0%, rgb(27 59 43 / 0.88) 100%);
-  color: #ffffff;
-  transform: translateY(101%);
-  transition: transform 0.5s var(--ease-editorial);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.25rem;
-  z-index: 10;
-}
-
-.group:hover .hover-reveal-curtain,
-.group:focus-within .hover-reveal-curtain {
-  transform: translateY(0);
-}
-
-@utility hover-reveal-tag {
-  transform: translateY(14px);
-  opacity: 0;
-  transition:
-    transform 0.45s var(--ease-editorial) 0.08s,
-    opacity 0.45s var(--ease-editorial) 0.08s;
-}
-
-.group:hover .hover-reveal-tag,
-.group:focus-within .hover-reveal-tag {
-  transform: translateY(0);
-  opacity: 1;
-}
-
-/* --- Corner bracket frame ---------------------------------------------- */
-
-@utility corner-frame {
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    border-color: #ffffff;
-    opacity: 0;
-    transition: all 0.4s var(--ease-editorial);
-    z-index: 20;
-    pointer-events: none;
-  }
-
-  &::before {
-    top: 10px;
-    left: 10px;
-    border-top: 2px solid #ffffff;
-    border-left: 2px solid #ffffff;
-    transform: translate(-6px, -6px);
-  }
-
-  &::after {
-    bottom: 10px;
-    right: 10px;
-    border-bottom: 2px solid #ffffff;
-    border-right: 2px solid #ffffff;
-    transform: translate(6px, 6px);
-  }
-}
-
-.group:hover .corner-frame::before,
-.group:hover .corner-frame::after,
-.group:focus-within .corner-frame::before,
-.group:focus-within .corner-frame::after {
-  opacity: 1;
-  transform: translate(0, 0);
-}
-
-/* --- Em-dash prefix reveal --------------------------------------------- */
-
-@utility dash-reveal-item {
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-}
-
-@utility dash-reveal-prefix {
-  display: inline-block;
-  max-width: 0;
-  opacity: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  transform: translateX(-10px);
-  transition:
-    max-width 0.45s var(--ease-editorial),
-    opacity 0.35s var(--ease-editorial),
-    margin-right 0.45s var(--ease-editorial),
-    transform 0.45s var(--ease-editorial);
-  margin-right: 0;
-}
-
-.dash-reveal-item:hover .dash-reveal-prefix,
-.dash-reveal-item:focus-within .dash-reveal-prefix {
-  max-width: 1.5em;
-  opacity: 1;
-  margin-right: 0.28em;
-  transform: translateX(0);
-}
-
-/* --- Video action reveal ----------------------------------------------- */
-
-@utility video-action-reveal {
-  max-width: 0;
-  opacity: 0;
-  overflow: hidden;
-  transform: translateX(20px);
-  transition:
-    max-width 0.55s var(--ease-editorial),
-    opacity 0.4s var(--ease-editorial),
-    transform 0.55s var(--ease-editorial),
-    margin-left 0.55s var(--ease-editorial);
-  margin-left: 0;
-  pointer-events: none;
-}
-
-.group:hover .video-action-reveal,
-.group:focus-within .video-action-reveal {
-  max-width: 440px;
-  opacity: 1;
-  transform: translateX(0);
-  margin-left: 1rem;
-  pointer-events: auto;
-}
-
-/* Touch has no hover. Below md the action group — including the direct
-   YouTube link — is always present, or a phone user could never reach it. */
-@media (max-width: 767px) {
-  .video-action-reveal {
-    max-width: none;
-    opacity: 1;
-    overflow: visible;
-    transform: none;
-    pointer-events: auto;
-  }
 }
 
 /* --- Modal shell ------------------------------------------------------- */
@@ -518,32 +309,6 @@ main:has(.full-bleed) {
 
 @utility welcome-card {
   animation: welcome-card-in 420ms var(--ease-editorial) both;
-}
-
-/* --- Equalizer --------------------------------------------------------- */
-
-@keyframes eqBounce {
-  0%,
-  100% {
-    height: 4px;
-  }
-  50% {
-    height: 14px;
-  }
-}
-
-@utility eq-bar {
-  width: 2.5px;
-  background-color: currentColor;
-  display: inline-block;
-  animation: eqBounce 0.8s ease-in-out infinite;
-
-  &:nth-child(2) {
-    animation-delay: 0.2s;
-  }
-  &:nth-child(3) {
-    animation-delay: 0.4s;
-  }
 }
 
 /* --- Reduced motion ---------------------------------------------------- */

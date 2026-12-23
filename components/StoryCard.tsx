@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArtistTitle } from "@/components/ArtistTitle";
 import type { SiteArticle } from "@/lib/articles";
+import { CATEGORY_LABELS } from "@/lib/content-fallback";
 
 const HEADLINE =
   "font-display text-balance tracking-[-0.02em] decoration-2 underline-offset-4 group-hover:underline";
@@ -13,12 +14,19 @@ export function StoryCard({
   size = "medium",
   frame = "aspect-[3/2]",
   sizes,
+  level: Heading = "h3",
+  showRubric = false,
+  showExcerpt = size === "large",
 }: {
   article: SiteArticle;
   artists: string[];
   size?: "large" | "medium";
   frame?: string;
   sizes: string;
+  /** The heading level that fits the section the card sits in. */
+  level?: "h2" | "h3";
+  showRubric?: boolean;
+  showExcerpt?: boolean;
 }) {
   const large = size === "large";
 
@@ -37,7 +45,7 @@ export function StoryCard({
           className="object-cover object-top"
         />
       </div>
-      <h3
+      <Heading
         className={`${HEADLINE} ${
           large
             ? "mt-5 text-[clamp(1.875rem,3.4vw,3rem)] leading-[1.1]"
@@ -45,13 +53,13 @@ export function StoryCard({
         }`}
       >
         <ArtistTitle title={article.title} artists={artists} />
-      </h3>
-      {large && article.excerpt ? (
+      </Heading>
+      {showExcerpt && article.excerpt ? (
         <p className="mt-3 max-w-[34em] font-serif text-[1.1875rem] leading-normal">
           {article.excerpt}
         </p>
       ) : null}
-      <StoryDate article={article} />
+      <StoryMeta article={article} showRubric={showRubric} />
     </Link>
   );
 }
@@ -69,15 +77,25 @@ export function StoryHeadline({
       <h3 className={`${HEADLINE} text-[1.3125rem] leading-[1.22]`}>
         <ArtistTitle title={article.title} artists={artists} />
       </h3>
-      <StoryDate article={article} />
+      <StoryMeta article={article} />
     </Link>
   );
 }
 
-function StoryDate({ article }: { article: SiteArticle }) {
+export function StoryMeta({
+  article,
+  showRubric = false,
+  tone = "dark",
+}: {
+  article: SiteArticle;
+  showRubric?: boolean;
+  /** `light` on a coloured band. */
+  tone?: "dark" | "light";
+}) {
   return (
-    <time dateTime={article.dateISO} className="mt-2 block text-sm text-neutral-600">
-      {article.dateLabel}
-    </time>
+    <p className={`mt-3 text-sm ${tone === "light" ? "text-white/80" : "text-neutral-600"}`}>
+      {showRubric ? `${CATEGORY_LABELS[article.category]}, ` : null}
+      <time dateTime={article.dateISO}>{article.dateLabel}</time>
+    </p>
   );
 }

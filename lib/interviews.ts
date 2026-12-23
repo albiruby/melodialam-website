@@ -40,6 +40,12 @@ const DECKS: Record<string, string> = {
   "WN-Go-1hA68": "Dari band rock sampai jadi icon Pamulang",
   _uqU8Q4Vwl8: "Menjiwai puisi, britpop dan menyelami The Beatles",
   j5DjXbSSLoU: "Menjaga legacy Ade Paloh, formasi baru dan Paloh Pop",
+  VOg_B_0yigw: "Isu plagiat, tulang punggung keluarga & mengagumi Hindia",
+  "OYeOf-jqLC0": "Perjalanan dari Ciledug ke Eropa & agregator baru",
+  U0RUMakt_GM: "Pengaruh Kurt Cobain, Ahmad Dhani & Dewa 19",
+  Tj90MOZ4QWA: "Trauma masa kecil & lagu untuk Glenn Fredly",
+  j7jx5cqgULw: "Dari Lampu Merah ke Bunga Maaf",
+  iqfqKFS2sQc: "Akan ngelakuin apapun untuk musik",
 };
 
 const STATIC: SiteInterview[] = INTERVIEW_ROWS.map((row) => ({

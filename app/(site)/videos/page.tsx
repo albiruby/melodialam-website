@@ -1,11 +1,11 @@
-import Link from "next/link";
-import { Reveal } from "@/components/motion/Reveal";
-import { VideoRow } from "@/components/VideoRow";
-import { VideoModal } from "@/components/VideoModal";
+import { ShortsRail } from "@/components/home/ShortsRail";
+import { SectionHeading } from "@/components/SectionHeading";
+import { SessionPlayer } from "@/components/SessionPlayer";
 import { CHANNEL } from "@/lib/catalogue";
 import { SITE } from "@/lib/site";
 import { jsonLdScript } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
+import { toSession } from "@/lib/sessions";
 import { allPlaylists, allVideos } from "@/lib/videos";
 import { getVideosPageCopy } from "@/lib/videos-page";
 
@@ -17,8 +17,8 @@ export const metadata = pageMetadata({
   image: "/og-videos.png",
 });
 
-/** The live sessions shown before the rest stay on the channel — nine of them. */
-const SAMSARA_PREVIEW = 9;
+/** One on the screen and twelve under it, which fills rows of two and of three. */
+const SESSION_COUNT = 13;
 
 /**
  * Seconds as an ISO 8601 duration, the shape schema.org expects.
@@ -34,47 +34,6 @@ function isoDuration(totalSeconds: number): string {
   return rest === 0 ? `PT${minutes}M` : `PT${minutes}M${rest}S`;
 }
 
-function SectionHead({
-  title,
-  note,
-  href,
-  linkLabel,
-  level = "h2",
-}: {
-  title: string;
-  note: string;
-  href?: string;
-  linkLabel?: string;
-  /** The first section on the page is the page's own heading. */
-  level?: "h1" | "h2";
-}) {
-  const Heading = level;
-  const external = href?.startsWith("http") ?? false;
-  return (
-    <div className="flex flex-wrap items-baseline justify-between gap-3 border-b-2 border-ink pb-3">
-      <div className="flex items-baseline gap-4">
-        <Heading className="font-display text-4xl font-black uppercase leading-none tracking-tight sm:text-5xl">
-          {title}
-        </Heading>
-        {/* An empty note is a request to say nothing, not to show an empty gap. */}
-        {note ? (
-          <span className="font-sans text-[11px] uppercase text-neutral-600">{note}</span>
-        ) : null}
-      </div>
-      {href && linkLabel ? (
-        <a
-          href={href}
-          target={external ? "_blank" : undefined}
-          rel={external ? "noreferrer" : undefined}
-          className="nav-link-anim font-sans text-xs font-bold uppercase tracking-wider transition-colors hover:text-forest"
-        >
-          {linkLabel}
-        </a>
-      ) : null}
-    </div>
-  );
-}
-
 export default async function VideosPage() {
   const [videos, playlists, copy] = await Promise.all([
     allVideos(),
@@ -84,8 +43,7 @@ export default async function VideosPage() {
 
   // Melodi Samsara, the live sessions. The interview episodes live on their own
   // page, so they are not repeated here.
-  const samsara = videos.filter((v) => v.venue === "Melodi Samsara");
-  const samsaraPreview = samsara.slice(0, SAMSARA_PREVIEW);
+  const shown = videos.filter((v) => v.venue === "Melodi Samsara").slice(0, SESSION_COUNT);
 
   // Structured data for the sessions on this page. The videos live on YouTube,
   // so each entry points at the embed and at this page's anchor rather than
@@ -95,8 +53,8 @@ export default async function VideosPage() {
     "@type": "ItemList",
     name: copy.samsaraTitle,
     url: `${SITE.url}/videos`,
-    numberOfItems: samsaraPreview.length,
-    itemListElement: samsaraPreview.map((video, index) => ({
+    numberOfItems: shown.length,
+    itemListElement: shown.map((video, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: {
@@ -114,83 +72,63 @@ export default async function VideosPage() {
   });
 
   return (
-    <>
-      {/* ---------- Melodi Samsara: the live sessions ---------- */}
-      <Reveal>
-        <SectionHead
-          level="h1"
-          title={copy.samsaraTitle}
-          note={copy.samsaraNote ?? `${samsara.length} sesi panggung`}
-          href={`https://www.youtube.com/@${CHANNEL.handle}/videos`}
-          linkLabel={copy.samsaraLinkLabel}
-        />
-        <h2 className="sr-only">Sesi panggung</h2>
-        <div className="divide-y divide-neutral-300 border-b border-ink">
-          {samsaraPreview.map((video, i) => (
-            <VideoRow key={video.id} video={video} index={i} />
-          ))}
-        </div>
+    <div className="full-bleed">
+      {/* The room goes dark and stays dark until the last session. */}
+      <div className="bg-ink text-white">
+        <div className="page-shell pt-8 pb-14 lg:pt-12 lg:pb-24">
+          <header className="mb-7 grid items-end gap-x-[5vw] gap-y-4 lg:mb-10 lg:grid-cols-[7fr_5fr]">
+            <h1 className="-ml-[0.04em] font-display text-[clamp(3.25rem,9.4vw,8.5rem)] leading-[0.86] font-black tracking-[-0.05em]">
+              {copy.samsaraTitle}
+            </h1>
+            <p className="max-w-[28em] font-serif text-[1.1875rem] leading-[1.45] lg:text-[1.3125rem]">
+              Sesi panggung bersama musisi Indonesia, direkam di Samsara Bogor.
+              {copy.samsaraNote ? ` ${copy.samsaraNote}` : null}
+            </p>
+          </header>
 
-        {/* The rest of the sessions stay on the channel; the site shows a
-            selection, not the whole catalogue. */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-ink py-4">
-          <span className="font-sans text-[11px] uppercase tracking-wider text-neutral-600">
-            Sesi lainnya ada di kanal YouTube
-          </span>
+          <SessionPlayer sessions={shown.map(toSession)} layout="library" />
+
+          {/* The site shows a selection; the whole archive stays on the channel. */}
           <a
             href={`https://www.youtube.com/@${CHANNEL.handle}/videos`}
             target="_blank"
             rel="noreferrer"
-            className="nav-link-anim font-bold uppercase tracking-wider text-ink transition-colors hover:text-forest"
+            className="mt-12 inline-flex min-h-12 items-center bg-kuning px-6 font-bold text-ink transition-colors hover:bg-white focus-visible:outline-kuning lg:mt-16"
           >
-            YouTube
+            Sesi lainnya di YouTube
           </a>
         </div>
-      </Reveal>
-
-      {/* ---------- Playlists ---------- */}
-      <Reveal>
-        <div className="flex items-baseline justify-between border-b-2 border-ink pb-3">
-          <h2 className="text-3xl tracking-tight sm:text-4xl">{copy.playlistsTitle}</h2>
-          <span className="font-sans text-[11px] text-neutral-600">
-            {copy.playlistsNote ?? `${playlists.length} playlist publik • ${CHANNEL.handle}`}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 border-b border-ink pb-10 pt-6 sm:grid-cols-2 lg:grid-cols-5">
-          {playlists.map((playlist) => (
-            <a
-              key={playlist.id}
-              href={playlist.url}
-              target="_blank"
-              rel="noreferrer"
-              className="brutalist-card group flex flex-col justify-between border border-ink bg-paper p-4"
-            >
-              <div>
-                <span className="font-sans text-[10px] uppercase text-neutral-600">Playlist</span>
-                <h3 className="mt-1 text-sm font-bold uppercase transition-colors group-hover:text-forest">
-                  {playlist.title}
-                </h3>
-              </div>
-              <p className="mt-4 font-sans text-xs font-bold">{playlist.count}</p>
-            </a>
-          ))}
-        </div>
-      </Reveal>
-
-      {/* ---------- Dari Feed → Discover ---------- */}
-      <div className="flex justify-end font-sans text-xs text-neutral-600">
-        <Link
-          href="/discover"
-          className="nav-link-anim font-bold uppercase tracking-wider text-ink transition-colors hover:text-forest"
-        >
-          Discover
-        </Link>
       </div>
 
-      <VideoModal />
+      <ShortsRail />
+
+      {/* Playlists: five doors to the channel, set as names. */}
+      <section aria-labelledby="playlist-title" className="page-shell py-14 lg:py-24">
+        <SectionHeading id="playlist-title" title={copy.playlistsTitle} />
+        {copy.playlistsNote ? <p className="-mt-3 mb-6">{copy.playlistsNote}</p> : null}
+        <ul className="border-b border-ink">
+          {playlists.map((playlist) => (
+            <li key={playlist.id} className="border-t border-ink">
+              <a
+                href={playlist.url}
+                target="_blank"
+                rel="noreferrer"
+                className="group flex min-h-16 items-baseline justify-between gap-6 py-4 lg:py-5"
+              >
+                <span className="font-display text-[clamp(1.5rem,3vw,2.75rem)] leading-tight font-extrabold tracking-[-0.03em] decoration-2 underline-offset-8 group-hover:underline">
+                  {playlist.title}
+                </span>
+                {/* The Studio count is optional; "-" means nobody filled it in. */}
+                {playlist.count !== "-" ? (
+                  <span className="shrink-0 tabular-nums">{playlist.count}</span>
+                ) : null}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: videoJsonLd }} />
-    </>
+    </div>
   );
 }

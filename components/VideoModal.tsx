@@ -45,6 +45,9 @@ export function VideoModal() {
       window.removeEventListener("melodi:watch", open);
       window.removeEventListener("keydown", onKey);
       if (closeTimer.current) clearTimeout(closeTimer.current);
+      // Next hides a page you leave instead of unmounting it; without this the
+      // video would keep playing behind the next page.
+      setState(null);
     };
   }, [open, close]);
 
@@ -114,14 +117,13 @@ export function VideoModal() {
       <div
         ref={panel}
         onKeyDown={onPanelKeyDown}
-        className="modal-panel flex max-h-[calc(100dvh-2rem)] w-full max-w-4xl flex-col border-2 border-ink bg-white shadow-[10px_10px_0px_#1B3B2B]"
+        className="modal-panel flex max-h-[calc(100dvh-2rem)] w-full max-w-4xl flex-col bg-ink text-white"
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-ink bg-paper px-4 py-3">
+        <div className="flex shrink-0 items-center justify-between gap-4 px-4 py-2">
           <div className="flex min-w-0 items-center gap-2">
-            <span aria-hidden className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-red-600" />
             <h2
               id="video-modal-title"
-              className="max-w-md truncate font-sans text-xs font-bold uppercase sm:max-w-xl"
+              className="truncate font-display text-lg font-extrabold"
             >
               {state.title}
             </h2>
@@ -130,9 +132,9 @@ export function VideoModal() {
             ref={closeButton}
             type="button"
             onClick={close}
-            className="border border-ink px-2.5 py-1 font-sans text-xs font-bold uppercase transition hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+            className="min-h-11 shrink-0 cursor-pointer font-bold underline decoration-2 underline-offset-4 focus-visible:outline-kuning"
           >
-            Tutup [ESC] ✕
+            Tutup
           </button>
         </div>
 
@@ -151,60 +153,18 @@ export function VideoModal() {
           />
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-ink bg-white px-4 py-3 text-xs">
-          <span className="font-sans italic text-neutral-600">
-            Tayang di kanal resmi YouTube @melodialam
-          </span>
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 px-4 py-2 text-sm">
+          <span className="text-white/75">Kanal YouTube @melodialam</span>
           <a
             href={`https://www.youtube.com/watch?v=${state.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-bold uppercase hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+            className="flex min-h-11 items-center font-bold underline decoration-2 underline-offset-4 focus-visible:outline-kuning"
           >
-            Buka Langsung di YouTube
+            Buka di YouTube
           </a>
         </div>
       </div>
     </div>
-  );
-}
-
-/**
- * Convenience wrapper for the many places that trigger the modal on click.
- *
- * Always `relative`: callers pass a thumbnail container (a size, `overflow-hidden`,
- * a border) and drop a `next/image fill` inside it, and `fill` needs a positioned
- * ancestor. Without it the image's `absolute inset-0` resolves against a distant
- * positioned ancestor, so the photo stretches to that width while `sizes` still
- * asks for thumbnail-sized pixels — an upscale of several times, which reads as a
- * blurry image.
- */
-export function WatchButton({
-  id,
-  title,
-  className = "",
-  children,
-  label,
-}: {
-  id: string;
-  title: string;
-  className?: string;
-  children: React.ReactNode;
-  /** Override the accessible name when the button shows its own visible label. */
-  label?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        window.dispatchEvent(new CustomEvent("melodi:watch", { detail: { id, title } }));
-      }}
-      className={`relative ${className}`.trim()}
-      aria-label={label ?? `Putar ${title}`}
-    >
-      {children}
-    </button>
   );
 }

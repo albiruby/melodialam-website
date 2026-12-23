@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  episodeCode,
   episodeLabel,
   episodeTopic,
   mentions,
@@ -53,6 +54,27 @@ describe("episodes", () => {
       "BAND STONER BOGOR",
     );
     expect(episodeTopic("DARI BAND ROCK", "Endah N Rhesa")).toBe("DARI BAND ROCK");
+  });
+});
+
+describe("episodeCode", () => {
+  it("reads season and number from the YouTube title", () => {
+    expect(episodeCode("Armada Soal Isu Plagiat | Bicara Melodi S2 | EP59")).toEqual({
+      season: 2,
+      episode: 59,
+    });
+    expect(episodeCode("Dari Band Rock | Bicara Melodi S3 |EP30")).toEqual({
+      season: 3,
+      episode: 30,
+    });
+  });
+
+  it("leaves out what the title does not say", () => {
+    expect(episodeCode("Bicara Melodi EP15 | NADHIF BASALAMAH")).toEqual({
+      season: null,
+      episode: 15,
+    });
+    expect(episodeCode("")).toEqual({ season: null, episode: null });
   });
 });
 

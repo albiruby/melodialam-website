@@ -1,5 +1,4 @@
 import { DiscoverBrowser } from "@/components/DiscoverBrowser";
-import { Reveal } from "@/components/motion/Reveal";
 import { jsonLdScript } from "@/lib/json-ld";
 import { pageMetadata } from "@/lib/page-metadata";
 import { allPillarPosts } from "@/lib/pillars";
@@ -47,13 +46,13 @@ export default async function DiscoverPage() {
   };
 
   return (
-    <Reveal as="div">
+    <div className="full-bleed">
       <DiscoverBrowser posts={feed} />
 
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
       />
-    </Reveal>
+    </div>
   );
 }

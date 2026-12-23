@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { YoutubeThumb } from "./YoutubeThumb";
 
 export interface Session {
@@ -20,17 +20,27 @@ export interface Session {
 export function SessionPlayer({
   sessions,
   showArtist = true,
+  layout = "row",
 }: {
   sessions: Session[];
   /** Off when the heading above already names the artist. */
   showArtist?: boolean;
+  /** `row`: four names under the screen. `library`: larger cards with their songs. */
+  layout?: "row" | "library";
 }) {
+  const library = layout === "library";
   const [activeId, setActiveId] = useState(sessions[0]?.id);
   const [playing, setPlaying] = useState(false);
   const screen = useRef<HTMLDivElement>(null);
 
+  // Next hides a page you leave instead of unmounting it, and a hidden iframe
+  // keeps playing. Effects are cleaned up on hide, so stop the video there.
+  useEffect(() => () => setPlaying(false), []);
+
   const active = sessions.find((session) => session.id === activeId);
   if (!active) return null;
+  // On its own page the player sits right under the h1.
+  const Name = library ? "h2" : "h3";
   const others = sessions.filter((session) => session.id !== active.id);
 
   const play = (id: string) => {
@@ -84,9 +94,9 @@ export function SessionPlayer({
       <div className="grid items-start gap-4 pt-6 lg:grid-cols-[7fr_5fr] lg:gap-8">
         <div>
           {showArtist ? (
-            <h3 className="mb-3 font-display text-[clamp(2.25rem,5vw,4.5rem)] font-black leading-[0.95] tracking-[-0.04em]">
+            <Name className="mb-3 font-display text-[clamp(2.25rem,5vw,4.5rem)] font-black leading-[0.95] tracking-[-0.04em]">
               {active.artist}
-            </h3>
+            </Name>
           ) : null}
           <p className="text-white/75">Live at Melodi Samsara, {active.duration}</p>
         </div>
@@ -105,9 +115,15 @@ export function SessionPlayer({
       </div>
 
       {others.length > 0 ? (
-        <ul className="mt-8 grid grid-cols-2 gap-x-3.5 gap-y-6 lg:mt-12 lg:grid-cols-4 lg:gap-5">
+        <ul
+          className={
+            library
+              ? "mt-12 grid grid-cols-2 gap-x-3.5 gap-y-8 border-t border-white/25 pt-8 lg:mt-16 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-12 lg:pt-12"
+              : "mt-8 grid grid-cols-2 gap-x-3.5 gap-y-6 lg:mt-12 lg:grid-cols-4 lg:gap-5"
+          }
+        >
           {others.map((session) => (
-            <li key={session.id}>
+            <li key={session.id} id={library ? session.id : undefined}>
               <button
                 type="button"
                 onClick={() => play(session.id)}
@@ -117,12 +133,21 @@ export function SessionPlayer({
                 <YoutubeThumb
                   id={session.id}
                   className="aspect-video w-full object-cover"
-                  sizes="(min-width: 1024px) 310px, 45vw"
+                  sizes={library ? "(min-width: 1024px) 420px, 45vw" : "(min-width: 1024px) 310px, 45vw"}
                 />
-                <span className="mt-3 block font-display text-lg leading-tight font-extrabold decoration-2 underline-offset-4 group-hover:underline lg:text-xl">
+                <span
+                  className={`mt-3 block font-display leading-tight font-extrabold decoration-2 underline-offset-4 group-hover:underline ${
+                    library ? "text-xl tracking-[-0.02em] lg:text-[1.75rem]" : "text-lg lg:text-xl"
+                  }`}
+                >
                   {session.artist}
                 </span>
-                <span className="mt-0.5 block text-sm text-white/75">{session.duration}</span>
+                {library && session.songs.length > 0 ? (
+                  <span className="mt-1.5 block leading-snug text-white/85">
+                    {session.songs.join(", ")}
+                  </span>
+                ) : null}
+                <span className="mt-1 block text-sm text-white/75">{session.duration}</span>
               </button>
             </li>
           ))}

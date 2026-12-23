@@ -42,5 +42,8 @@ ketiganya tidak pernah saling terhubung di situs.
 - Shorts belum ada di CMS; daftarnya dikurasi di `lib/shorts.ts`.
 - Judul episode di CMS memakai huruf kapital semua. Versi huruf biasanya ditulis di
   `lib/interviews.ts`; episode yang belum terdaftar tampil sesuai CMS.
-- `/stories`, `/videos`, `/bicara-melodi`, dan `/discover` memakai huruf, header, dan
-  footer baru, tetapi tata letaknya belum berubah.
+- `/stories`, `/videos`, `/bicara-melodi`, dan `/discover` dibuka dengan warna rubriknya
+  dan punya susunan masing-masing (`docs/DESIGN-SYSTEM.md` §5.8). Tentang dan Submit
+  memakai huruf, header, dan footer baru, tetapi tata letaknya belum berubah.
+- Thumbnail Bicara yang tulisannya lebih tinggi dari template didaftarkan di
+  `HIGH_LETTERING` (`components/EpisodePhoto.tsx`).

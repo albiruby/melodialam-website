@@ -28,7 +28,7 @@ export function Cover({ cover, artists }: { cover: HomeCover; artists: string[] 
   const songs = session ? sessionSongs(session.title).length : 0;
 
   return (
-    <section aria-labelledby="cover-title" className="full-bleed bg-forest text-white">
+    <section aria-labelledby="cover-title" className="bg-forest text-white">
       {artist && episode ? (
         <EpisodePhoto
           id={episode.videoId}

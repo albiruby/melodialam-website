@@ -4,22 +4,17 @@ import Image from "next/image";
 import { useMemo, useSyncExternalStore } from "react";
 import {
   PILLAR_LABELS,
-  coverFit,
   type PillarPost,
 } from "@/lib/pillars-shared";
 
 /**
- * The Discover wall, arranged like a newspaper section page.
+ * Discover: the Instagram feed, sorted by the shape it was made in.
  *
- * Seven Studio pillars are shown as four editorial groups so a section with
- * two or three posts does not get a page-sized heading of its own. All posts
- * stay on the page, in reverse-chronological order; the section head can
- * narrow the view to its group. Search and the group index write to the URL,
- * so a filtered view can be shared and survives a reload.
- *
- * The reference look is a print page: a nameplate at the top, centred section
- * titles, and cards that lead with the photograph. The site's own type and
- * rules carry it; no extra palette or ornament is introduced.
+ * Seven Studio pillars are shown as four groups so a section with two or three
+ * posts does not get a page-sized heading of its own. Feed covers hang as a 4:5
+ * wall; reels run as a rail of full 9:16 frames, and open into a grid when the
+ * reader asks for that group or searches. Search and the group index write to
+ * the URL, so a filtered view can be shared and survives a reload.
  */
 
 const URL_EVENT = "melodi:discover-url";
@@ -28,6 +23,9 @@ interface PillarGroup {
   key: string;
   label: string;
   pillars: string[];
+  /** `clip` groups hold vertical reels, `cover` groups hold feed covers. */
+  format: "cover" | "clip";
+  tone: string;
 }
 
 /**
@@ -39,21 +37,29 @@ const GROUPS: PillarGroup[] = [
     key: "fakta-trivia",
     label: "Fakta & Trivia",
     pillars: ["fakta-musik", "trivia"],
+    format: "cover",
+    tone: "bg-white",
   },
   {
     key: "lirik-kutipan",
     label: "Lirik & Kutipan",
     pillars: ["lirik", "kutipan"],
+    format: "cover",
+    tone: "bg-paper",
   },
   {
     key: "rekomendasi-ulas",
     label: "Rekomendasi & Ulas",
     pillars: ["rekomendasi", "ulas-melodi"],
+    format: "clip",
+    tone: "bg-ink text-white",
   },
   {
     key: "clipper",
     label: "Clipper",
     pillars: ["clipper"],
+    format: "clip",
+    tone: "bg-white",
   },
 ];
 
@@ -131,15 +137,20 @@ export function DiscoverBrowser({ posts }: { posts: PillarPost[] }) {
    */
   const groups = useMemo(() => {
     const known = GROUPS.map((group) => ({
-      key: group.key,
-      label: group.label,
-      pillars: group.pillars,
+      ...group,
       posts: matched.filter((post) => group.pillars.includes(post.pillar)),
     })).filter((group) => group.posts.length > 0);
 
     const other = matched.filter((post) => !GROUPED_PILLARS.has(post.pillar));
     if (other.length > 0) {
-      known.push({ key: "lainnya", label: "Lainnya", pillars: [], posts: other });
+      known.push({
+        key: "lainnya",
+        label: "Lainnya",
+        pillars: [],
+        format: "cover",
+        tone: "bg-paper",
+        posts: other,
+      });
     }
 
     return known;
@@ -156,97 +167,126 @@ export function DiscoverBrowser({ posts }: { posts: PillarPost[] }) {
 
   return (
     <>
-      {/* Nameplate */}
-      <header className="border-b-2 border-ink py-3">
-        <h1 className="text-center font-display text-5xl font-black uppercase leading-none tracking-tight text-ink sm:text-7xl">
-          Discover
-        </h1>
-        <p className="mx-auto mt-3 max-w-xl text-center font-sans text-[10px] uppercase leading-relaxed tracking-[0.12em] text-neutral-600">
-          Fakta musik · Lirik · Trivia · Kutipan · Rekomendasi · Ulasan · Clipper
-        </p>
+      <header className="bg-kuning text-ink">
+        <div className="page-shell pt-8 pb-5 lg:pt-12 lg:pb-7">
+          <div className="grid items-end gap-x-[5vw] gap-y-7 lg:grid-cols-[7fr_5fr]">
+            <h1 className="-ml-[0.04em] font-display text-[clamp(4.25rem,12vw,11rem)] leading-[0.84] font-black tracking-[-0.05em]">
+              Discover
+            </h1>
+            <div>
+              <label htmlFor="discover-search" className="font-bold">
+                Cari di {posts.length} post dari feed @melodi.alam
+              </label>
+              <input
+                id="discover-search"
+                type="search"
+                value={query}
+                onChange={(event) => setUrl(event.target.value, activeGroup)}
+                placeholder="Judul, artis, atau kategori"
+                className="mt-2 min-h-12 w-full border-b-2 border-ink bg-transparent font-display text-2xl font-bold outline-none placeholder:font-medium placeholder:text-ink/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+              />
+            </div>
+          </div>
+
+          <nav
+            aria-label="Filter kategori"
+            className="no-scrollbar mt-6 flex gap-x-6 overflow-x-auto max-sm:-mx-4 max-sm:px-4 sm:flex-wrap lg:mt-9"
+          >
+            {chips.map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={() => setUrl(query, chip.key)}
+                aria-pressed={activeGroup === chip.key}
+                className={`min-h-11 shrink-0 cursor-pointer border-b-[3px] font-bold whitespace-nowrap focus-visible:outline-ink ${
+                  activeGroup === chip.key
+                    ? "border-ink"
+                    : "border-transparent hover:border-ink/40"
+                }`}
+              >
+                {chip.label} ({chip.count})
+              </button>
+            ))}
+          </nav>
+        </div>
       </header>
 
-      {/* Search + grouped index */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 py-3">
-        <label htmlFor="discover-search" className="sr-only">
-          Cari post di Discover
-        </label>
-        <input
-          id="discover-search"
-          type="search"
-          value={query}
-          onChange={(event) => setUrl(event.target.value, activeGroup)}
-          placeholder="Cari judul atau kategori…"
-          className="w-full max-w-xs border-b border-ink bg-transparent py-2 text-xs outline-none transition-colors placeholder:text-neutral-600 focus:border-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-        />
-      </div>
-
-      <nav
-        aria-label="Filter kategori"
-        className="no-scrollbar flex gap-x-5 gap-y-1 overflow-x-auto py-2 sm:flex-wrap sm:overflow-visible"
-      >
-        {chips.map((chip) => (
-          <button
-            key={chip.key}
-            type="button"
-            onClick={() => setUrl(query, chip.key)}
-            aria-pressed={activeGroup === chip.key}
-            className={`inline-flex min-h-9 shrink-0 items-center whitespace-nowrap font-sans text-[10px] font-bold uppercase tracking-[0.14em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest ${
-              activeGroup === chip.key
-                ? "text-forest underline decoration-2 underline-offset-4"
-                : "text-neutral-600 hover:text-ink"
-            }`}
-          >
-            {chip.label} ({chip.count})
-          </button>
-        ))}
-      </nav>
-
       {groups.length > 0 ? (
-        <div className="mt-10 space-y-14">
-          {groups.map((group, groupIndex) => {
-            const isolated = activeGroup === group.key;
-            return (
-              <section key={group.key} aria-labelledby={`pillar-${group.key}`}>
-                <div className="border-b-2 border-ink pb-3">
-                  <h2
-                    id={`pillar-${group.key}`}
-                    className="text-balance text-center font-display text-3xl font-black uppercase leading-none tracking-tight text-ink sm:text-4xl md:text-5xl"
-                  >
-                    {group.label}
-                  </h2>
-                  <div className="mt-1 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => setUrl(query, isolated ? "all" : group.key)}
-                      aria-label={
-                        isolated
-                          ? "Tampilkan semua grup"
-                          : `Tampilkan hanya ${group.label}`
-                      }
-                      className="inline-flex min-h-9 items-center font-sans text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-600 underline decoration-1 underline-offset-4 transition-colors hover:text-forest focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest"
-                    >
-                      {isolated ? "Semua grup" : "Lihat semua"}{" "}
-                      <span aria-hidden className="ml-1">→</span>
-                    </button>
-                  </div>
-                </div>
+        groups.map((group, groupIndex) => {
+          const isolated = activeGroup === group.key;
+          const rail = group.format === "clip" && !isolated && !q;
+          return (
+            <section
+              key={group.key}
+              aria-labelledby={`pillar-${group.key}`}
+              className={`py-14 lg:py-20 ${group.tone}`}
+            >
+              <div className="page-shell mb-6 flex items-end justify-between gap-6 lg:mb-8">
+                <h2
+                  id={`pillar-${group.key}`}
+                  className="font-display text-[clamp(2.125rem,4.4vw,3.75rem)] leading-none font-black tracking-[-0.03em] text-balance"
+                >
+                  {group.label}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setUrl(query, isolated ? "all" : group.key)}
+                  aria-label={
+                    isolated ? "Tampilkan semua grup" : `Tampilkan hanya ${group.label}`
+                  }
+                  className="flex min-h-11 shrink-0 cursor-pointer items-end border-b-2 pb-1 font-bold focus-visible:outline-current"
+                >
+                  {isolated ? "Semua grup" : "Lihat semua"}
+                </button>
+              </div>
 
-                <div className="grid grid-cols-2 gap-x-4 gap-y-10 pt-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
-                  {group.posts.map((post, index) => (
-                    <DiscoverCard
-                      key={post.id}
-                      post={post}
-                      eager={groupIndex === 0 && index < 4}
-                    />
+              {rail ? (
+                <ul
+                  tabIndex={0}
+                  aria-label={`${group.label}, geser ke samping`}
+                  className="rail focus-visible:outline-current"
+                >
+                  {group.posts.map((post) => (
+                    <li key={post.id} className="snap-start">
+                      <ClipTile post={post} />
+                    </li>
                   ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
+                </ul>
+              ) : group.format === "clip" ? (
+                <ul className="page-shell grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-4 lg:grid-cols-6 lg:gap-x-4">
+                  {group.posts.map((post) => (
+                    <li key={post.id}>
+                      <ClipTile post={post} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul className="page-shell grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+                  {group.posts.map((post, index) => (
+                    <li
+                      key={post.id}
+                      // The newest post hangs large, once the wall is wide enough
+                      // and has enough posts to close around it.
+                      className={
+                        index === 0 && group.posts.length >= 7
+                          ? "lg:col-span-2 lg:row-span-2"
+                          : ""
+                      }
+                    >
+                      <CoverTile
+                        post={post}
+                        eager={groupIndex === 0 && index < 4}
+                        large={index === 0 && group.posts.length >= 7}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })
       ) : (
-        <p className="py-16 text-center text-sm text-neutral-600">
+        <p className="page-shell py-20 font-serif text-xl">
           Belum ada post yang cocok. Coba kata kunci lain atau pilih “Semua”.
         </p>
       )}
@@ -254,45 +294,72 @@ export function DiscoverBrowser({ posts }: { posts: PillarPost[] }) {
   );
 }
 
-/** One newspaper card: photograph first, headline, then the smallest meta line. */
-function DiscoverCard({ post, eager = false }: { post: PillarPost; eager?: boolean }) {
+/**
+ * A feed cover. Its headline is already set into the artwork, so the title is
+ * the image's alt text instead of a second line of the same words.
+ */
+function CoverTile({
+  post,
+  eager,
+  large,
+}: {
+  post: PillarPost;
+  eager: boolean;
+  large: boolean;
+}) {
+  const { imageWidth: width, imageHeight: height } = post;
+  // A square cover sets its headline from edge to edge; 4:5 would cut it.
+  const square = Boolean(width && height && Math.abs(width / height - 1) < 0.08);
+
   return (
     <a
       href={post.igUrl}
       target="_blank"
       rel="noreferrer"
-      className="group flex h-full flex-col"
+      className="relative block aspect-[4/5] bg-ink outline-offset-0 outline-forest hover:outline-4 focus-visible:outline-4"
     >
-      <div className="relative aspect-[4/5] overflow-hidden bg-neutral-100">
+      {post.image ? (
+        <Image
+          src={post.image}
+          alt={post.title}
+          fill
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : "auto"}
+          sizes={
+            large
+              ? "(min-width: 1440px) 510px, (min-width: 1024px) 36vw, (min-width: 640px) 30vw, 45vw"
+              : "(min-width: 1440px) 247px, (min-width: 1024px) 17vw, (min-width: 640px) 30vw, 45vw"
+          }
+          className={square ? "object-contain" : "object-cover"}
+        />
+      ) : (
+        <span className="absolute inset-0 flex items-end p-4 font-display text-lg font-bold text-white">
+          {post.title}
+        </span>
+      )}
+    </a>
+  );
+}
+
+/** A reel, whole. The words on its cover are for a phone, so the title repeats. */
+function ClipTile({ post }: { post: PillarPost }) {
+  return (
+    <a href={post.igUrl} target="_blank" rel="noreferrer" className="group block">
+      <span className="relative block aspect-[9/16] overflow-hidden bg-neutral-800">
         {post.image ? (
           <Image
             src={post.image}
             alt=""
             fill
-            loading={eager ? "eager" : "lazy"}
-            fetchPriority={eager ? "high" : "auto"}
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className={`editorial-img ${
-              coverFit(post) === "contain" ? "object-contain" : "object-cover"
-            }`}
+            sizes="(min-width: 1440px) 250px, (min-width: 640px) 24vw, 46vw"
+            className="object-cover"
           />
         ) : null}
-        {post.mediaType === "reel" ? (
-          <span className="absolute right-2 top-2 bg-white px-1.5 py-0.5 font-sans text-[10px] font-bold uppercase text-ink">
-            Reel
-          </span>
-        ) : null}
-      </div>
-
-      <h3 className="mt-3 line-clamp-4 font-display text-base font-bold leading-[1.15] tracking-tight text-ink transition-colors group-hover:text-forest sm:text-lg">
+      </span>
+      <span className="mt-3 block font-display text-[17px] leading-[1.3] font-bold decoration-2 underline-offset-4 group-hover:underline">
         {post.title}
-      </h3>
-
-      <div className="mt-auto pt-3">
-        <div className="flex items-baseline justify-between gap-2 pt-2 font-sans text-[9px] uppercase tracking-[0.12em] text-neutral-600">
-          <span>{post.dateLabel}</span>
-        </div>
-      </div>
+      </span>
+      {post.dateLabel ? <span className="mt-1 block text-sm opacity-75">{post.dateLabel}</span> : null}
     </a>
   );
 }

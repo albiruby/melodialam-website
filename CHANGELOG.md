@@ -25,6 +25,12 @@ mengikuti [Semantic Versioning](https://semver.org/lang/id/).
   ada di footer.
 - Warna `terakota` dan `kuning` ditambahkan. Inter diganti Red Hat Text, dan teks bacaan
   memakai Source Serif 4. Rinciannya di `docs/adr/0009-sampul-dan-rubrik.md`.
+- Baca, Tonton, Simak, dan Discover mendapat susunan masing-masing dengan warna
+  rubriknya. Sesi di Tonton diputar langsung di halaman; Simak memisahkan Season 3 dari
+  season sebelumnya dan menautkan sesi live artis yang sama.
+- Perbaikan: bingkai halaman Tentang dan Submit hilang bila dibuka lewat menu dari
+  beranda atau artikel.
+- Perbaikan: video terus berputar setelah pembaca pindah halaman.
 
 **Keamanan (14 Nov 2026)**
 

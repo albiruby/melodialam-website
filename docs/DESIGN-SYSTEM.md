@@ -20,8 +20,10 @@ yang tersedia sebelum meminta yang baru.
 
 > **Pembaruan 23 Des 2026:** beranda, halaman artikel, header, dan footer memakai desain
 > **Sampul dan Rubrik** ([ADR-0009](adr/0009-sampul-dan-rubrik.md)). Bagian §2, §3, §4, dan
-> §8 sudah mengikuti. Aturan kartu, tirai, dan baris video di §5 dan §6 sekarang hanya
-> berlaku untuk halaman indeks (`/stories`, `/videos`, `/bicara-melodi`, `/discover`).
+> §8 sudah mengikuti. Halaman indeks (`/stories`, `/videos`, `/bicara-melodi`, `/discover`)
+> menyusul pada hari yang sama; polanya ada di §5.8. `ArticleCards`, `StoriesGrid`,
+> `VideoRow`, `WatchButton`, serta utility tirai, bingkai, garis tautan, dan outline
+> yang hanya dipakai di sana sudah dihapus.
 > `TopNews`, `Originals`, `DiscoverNews`, `SectionBar`, `PillarCards`, `SubmitLink`, dan
 > menu hamburger sudah dihapus.
 
@@ -119,10 +121,7 @@ dipakai untuk teks sekunder.
 
 | Nilai | Di mana | Catatan |
 |---|---|---|
-| `text-green-400` (hijau bawaan Tailwind) | **1 kemunculan**: `components/ArticleCards.tsx:110` (label kiri-atas di tirai kartu) | Bukan bagian palet. Dipakai untuk aksen di atas latar `ink`. Kandidat pengganti: hijau medallion merek `#376b30`, tetapi itu keputusan merek yang belum diambil |
 | `bg-green-50` | `components/DemoPortal.tsx:351` — latar pesan validasi | Bawaan Tailwind, dipakai sebagai *status indicator* |
-| `#a3a3a3` | `@utility text-outline-muted` | Setara `neutral-400` |
-| `red-600` | `components/VideoModal.tsx:121` — titik rekam di panel modal | Bawaan Tailwind, dipakai sebagai *status indicator* |
 
 ### 3.3 Hex yang menduplikasi token
 
@@ -180,15 +179,6 @@ Ini lapis "komponen" yang sebenarnya di sistem ini. Semuanya `@utility` di
 `app/globals.css`. Kolom "Pemakaian" dihitung dari `app/` + `components/`
 (33 berkas `.tsx`).
 
-### 5.1 Tipografi outline
-
-| Utility | Perilaku | Pemakaian |
-|---|---|---|
-| `text-outline-ink` | Teks transparan dengan `-webkit-text-stroke: 1.5px`; saat hover menjadi tinta penuh dan bergeser `-6px` | **0** — belum dipakai |
-| `text-outline-muted` | Sama, tetapi `1px #a3a3a3`; saat induk `.group` di-hover/fokus menjadi `forest` | 2× (`components/VideoRow.tsx`, `components/PillarCards.tsx`) |
-
-Dipakai untuk angka urut besar pada baris video dan pada baris pilar.
-
 ### 5.2 Tampil saat masuk viewport
 
 | Utility | Perilaku |
@@ -208,37 +198,8 @@ Dipakai untuk angka urut besar pada baris video dan pada baris pilar.
 > di-*arm* di klien dengan `initial={false}`, sehingga HTML hasil server
 > memuat judul yang sudah terbaca. `components/motion/Reveal.tsx` **belum** —
 > `reveal-section` mulai di `opacity: 0` dan baru menjadi `is-visible` setelah
-> `IntersectionObserver` menyala di klien. Akibatnya isi `/stories` dan `/discover`
-> tidak terlihat tanpa JavaScript. Lihat temuan terbuka #8 di §11.
-
-### 5.3 Tautan dan kartu
-
-| Utility | Perilaku | Pemakaian |
-|---|---|---|
-| `nav-link-anim` | Garis bawah `1.5px` tumbuh dari kiri saat hover (garis bawah `scaleX`) | 13× |
-| `brutalist-card` | Hover: `translate(-4px, -4px)` dan `box-shadow: 6px 6px 0 #0d0d0d` | 1× (kartu playlist di `/videos`) |
-| `editorial-img` | Hover/fokus lewat induk `.group`: `scale(1.06)` | 5× |
-
-### 5.4 Tirai dan bingkai
-
-| Utility | Perilaku | Pemakaian |
-|---|---|---|
-| `hover-reveal-box` | Wadah `position: relative; overflow: hidden` | 2× |
-| `hover-reveal-curtain` | Tirai gradien `#0d0d0d` → `#1b3b2b`, `translateY(101%)` → `0` saat hover/fokus | 1× (kartu artikel di `/stories`) |
-| `hover-reveal-tag` | Isi tirai: naik `14px` dan `opacity` 0 → 1, dengan jeda `0.08s` | 2× |
-| `corner-frame` | Dua siku `::before`/`::after` di sudut, `opacity` 0 → 1 saat hover/fokus | 2× |
-| `video-action-reveal` | Gugus aksi baris video: `max-width` 0 → 440px, `opacity` 0 → 1, `translateX(20px)` → 0. Di bawah `md` gugus **selalu tampil** (layar sentuh tidak punya hover) | 1× (`components/VideoRow.tsx`) |
-
-### 5.5 Reveal tanda strip
-
-| Utility | Perilaku | Pemakaian |
-|---|---|---|
-| `dash-reveal-item` | Wadah `inline-flex` untuk baris bertanda strip | **0** |
-| `dash-reveal-prefix` | `max-width` 0 → 1.5em dan `opacity` 0 → 1 saat hover/fokus | **0** |
-
-Ini implementasi `DEC-002`: state awal teks murni, tanda `—` muncul menggeser
-teks. **Utility-nya masih ada di `globals.css`, tetapi tidak ada satu pun
-komponen yang memakainya** — `DEC-002` belum terpasang di UI hari ini.
+> `IntersectionObserver` menyala di klien. Akibatnya isi halaman yang
+> memakainya tidak terlihat tanpa JavaScript. Halaman indeks sudah tidak memakainya. Lihat temuan terbuka #8 di §11.
 
 ### 5.6 Modal
 
@@ -253,39 +214,28 @@ tinggi — tidak runtuh 0 seperti saat stage memakai `flex-1` di panel
 auto-height — dan panel tidak pernah meluber dari layar. Diuji 390×844
 (iframe 199px), 1280×800 (502px), 360×500 (182px).
 
-### 5.7 Equalizer
+### 5.8 Pola halaman indeks
 
-| Utility | Perilaku | Pemakaian |
-|---|---|---|
-| `eq-bar` | Tiga batang dengan animasi `eqBounce` bertingkat jeda | **0** — belum dipakai |
+Tiap rubrik punya warna pembuka dan susunan sendiri, mengikuti bentuk kontennya.
 
-### 5.8 Pola kartu — satu elemen link
-
-Kartu adalah **satu** elemen link yang membungkus seluruh isinya: gambar,
-rubrik, judul, ringkasan, dan baris kaki. Pola lama — tautan hanya pada judul
-plus `::after` yang membentang — pernah membuat klik pada area teks di bawah
-gambar tidak melakukan apa-apa, dan itu dilaporkan pembaca.
-
-| Komponen | Elemen link | Isi | Dipakai di |
+| Halaman | Pembuka | Susunan | Komponen |
 |---|---|---|---|
-| `TopNews` (`components/home/TopNews.tsx`) | lead `<Link>` (h1 + deck + image), sidebar `<Link>`, `NewsCard` `<Link>` | Lead 3:2 (foto editorial landscape); sidebar lead 4:5; NewsCard 4:5 | Beranda — Top News |
-| `ArticleCard` (`components/ArticleCards.tsx`) | satu `<Link href={/stories/<slug>}>` | Sampul 4:5, judul, ringkasan; kaki: rubrik + badge **Reel** bila `mediaType === "reel"`, tanggal. `titleFirst` menukar urutan gambar/judul pada kolom ganjil | `/stories` — 8 kartu; blok "More" pada detail artikel — 3 kartu |
-| `PillarCard` (`components/PillarCards.tsx`) | satu `<a href={post.igUrl} target="_blank" rel="noreferrer">` | Gambar 4:5 (`object-cover`), label pillar bila `showPillar`, judul; kaki `mt-auto` — tanggal dan "Buka di IG" satu baris, sejajar bawah walau judul panjang/pendek | Beranda — strip 5 Discover |
-| `VideoRow` (`components/VideoRow.tsx`) | **bukan** satu link | Nomor, thumbnail (`WatchButton`), judul (`WatchLink`), durasi, Featuring, gugus aksi `[ ▶ ] — [ WATCH ]` (WATCH = `<a>` tautan langsung ke video YouTube, tanpa badge logo). Di bawah `md` gugus selalu tampil dan membungkus ke baris sendiri | `/videos` — 9 baris sesi |
+| Baca `/stories` | `forest`, cerita terbaru | Cerita foto: sepasang lebar, lalu baris tiga. Cerita reel: cover 4:5 utuh di samping judul, di pita `paper` | `StoryIndex`, `StoryPager`, `StoryCard` |
+| Tonton `/videos` | `ink`, layar pemutar | Satu sesi di layar, dua belas di bawahnya, lalu Shorts dan daftar playlist | `SessionPlayer layout="library"`, `ShortsRail` |
+| Simak `/bicara-melodi` | `terakota`, episode terbaru | Season 3 sebagai baris nama dan foto; season lama di pita `ink`, dua kolom | `EpisodePhoto`, `WatchLink`, `VideoModal` |
+| Discover `/discover` | `kuning`, kolom cari dan filter | Grup cover: dinding 4:5. Grup clip: rel 9:16, menjadi grid saat grup itu dipilih atau saat mencari | `DiscoverBrowser` |
 
 Aturan yang menyertainya:
 
-- **Sampul artikel dan pilar selalu 4:5** — rasio feed Instagram. `ArticleCards.tsx`
-  memakai konstanta `COVER_FRAME = "aspect-[4/5]"`, dan `PillarCard` memakai
-  `aspect-[4/5]` langsung. Gambar diisi dengan `object-cover` supaya slide asli
-  post terisi penuh tanpa celah.
-- **Kaki kartu pilar sejajar bawah** — `PillarCard` memakai `h-full` + `mt-auto` pada baris tanggal/IG, sehingga kartu dengan judul dua baris dan judul enam baris tetap sebaris kakinya. Reel kurasi ikut kartu ini; frame 4:5 memotong sampul vertikal di tengah — cover slide feed (4:5) tampil utuh.
-
-- **Baris video bukan satu link** karena ia membuka modal video. `WatchLink`
-  tetap menyimpan `href` YouTube asli supaya baris bisa dipakai tanpa
-  JavaScript, dan `WatchButton` memakai `aria-label="Putar <judul>"`.
-- **Satu `<Link>` per kartu** berarti `aria-label` pada elemen link itu adalah
-  judul artikel (`aria-label={article.title}`).
+- **Kartu adalah satu elemen link** yang membungkus gambar dan teks.
+- **Foto cerita memakai `leadImage` 3:2; cover reel tidak dipotong**, karena wajahnya bisa
+  berada di mana saja dalam bingkai.
+- **Cover Discover tidak mengulang judul** karena judulnya sudah ada di gambar; judul menjadi
+  `alt`. Cover persegi tampil utuh (`object-contain`). Reel tetap diberi judul.
+- **`WatchLink` menyimpan `href` YouTube asli** supaya tetap berfungsi tanpa JavaScript.
+- **Halaman yang ditinggalkan tetap ada di DOM** (disembunyikan Next). Pemutar video harus
+  berhenti di *cleanup* efeknya, dan selektor CSS yang memeriksa isi `<main>` harus
+  mengabaikan halaman yang tersembunyi.
 
 ### 5.9 Thumbnail YouTube — `<img>` biasa, bukan `next/image`
 
@@ -313,10 +263,10 @@ Ini diminta secara eksplisit dan **tidak boleh** diganti dengan perilaku generik
 
 | Aturan | Perilaku | Status |
 |---|---|---|
-| `DEC-002` | Tajuk hierarki dan strip kategori: state awal teks murni tanpa `—`; `—` muncul menggeser teks saat hover | **Belum terpasang di UI** — `dash-reveal-item`/`dash-reveal-prefix` ada di `globals.css` tetapi dipakai 0× |
-| `DEC-003` | Baris video: state awal `Gambar — Headline — Deskripsi`; hover memunculkan gugus `[ ▶ ] — [ WATCH ]` | Terimplementasi pada baris video (`video-action-reveal`); di bawah `md` gugus selalu tampil (26 Okt 2026) |
-| Seksi 9.3C | Hover thumbnail artikel: tirai gelap naik dari bawah + bingkai siku di sudut | Terimplementasi (`hover-reveal-curtain` + `corner-frame`) |
-| Kartu satu link | Seluruh area kartu bisa diklik, termasuk teks | Terimplementasi (`TopNews`, `ArticleCard`, `PillarCard`) |
+| `DEC-002` | Tajuk hierarki dan strip kategori dengan `—` saat hover | **Dibatalkan** 23 Des 2026; utility-nya dihapus |
+| `DEC-003` | Baris video dengan gugus `[ ▶ ] — [ WATCH ]` saat hover | **Diganti** 23 Des 2026 oleh `SessionPlayer` (§5.8) |
+| Seksi 9.3C | Tirai gelap dan bingkai siku saat hover thumbnail artikel | **Dihapus** 23 Des 2026 |
+| Kartu satu link | Seluruh area kartu bisa diklik, termasuk teks | Terimplementasi (`StoryCard`, `StoryIndex`, `DiscoverBrowser`) |
 
 ### 6.1 Aksesibilitas fokus (`ACC-002`) — sudah tertutup
 
@@ -325,14 +275,8 @@ memuat:
 
 - `:focus-visible` global (`outline: 2px solid var(--color-forest)`), jadi
   setiap elemen interaktif punya satu indikator fokus yang sama;
-- pasangan `.group:focus-within` untuk `text-outline-muted`, `editorial-img`,
-  `hover-reveal-curtain`, `hover-reveal-tag`, `corner-frame`,
-  `dash-reveal-prefix`, dan `video-action-reveal` — tujuh reveal yang dulu
-  hanya muncul saat tetikus melayang.
-
-Tugas yang tersisa bukan "menutup gap", melainkan **menjaganya**: utility itu
-tidak boleh dihapus, dan komponen baru yang memakai reveal wajib punya
-pasangan `:focus-within`.
+- garis bawah judul kartu muncul saat hover; fokus keyboard ditandai oleh garis luar
+  global di atas, jadi tidak ada isi yang hanya muncul saat tetikus melayang.
 
 ### 6.2 Pola tombol dan CTA
 
@@ -343,10 +287,8 @@ tidak memakai `box-shadow` kabur. Pola yang benar-benar dipakai:
 |---|---|---|
 | CTA utama hijau | `SubmitLink` di `components/SiteHeader.tsx`, dipakai di nav desktop | `bg-forest px-3.5 py-1.5 font-bold text-white`, hover `bg-ink` + `hover:shadow-[3px_3px_0px_#0D0D0D]` |
 | CTA utama hitam | Nav mobile (`components/SiteHeader.tsx`) dan tombol kirim demo (`components/DemoPortal.tsx`) | `bg-ink … text-white`, hover `bg-forest` |
-| Tombol sekunder | Judul artikel, "Semua artikel ", "Jelajahi semua ", "Discover " | `nav-link-anim font-bold uppercase tracking-wider text-ink` + `hover:text-forest` |
-| Chip filter | `components/DiscoverBrowser.tsx` | `border border-ink px-3 py-1.5 font-sans text-[10px] font-bold uppercase tracking-wider`; aktif `bg-ink text-white`, tidak aktif `hover:bg-paper` |
-| Tombol Play | `components/VideoRow.tsx` | `rounded-full border border-ink bg-ink text-white`, hover `bg-forest` — satu-satunya elemen bulat di situs |
-| Kartu playlist | `app/(site)/videos/page.tsx` | `brutalist-card … border border-ink bg-paper p-4` |
+| Tautan seksi | `SectionHeading`, `StoryPager` | Teks tebal bergaris bawah 2px, tinggi sentuh minimal 44px, tanpa panah |
+| Filter Discover | `components/DiscoverBrowser.tsx` | Tombol teks setinggi 44px; yang aktif bergaris bawah `ink` 3px dan memakai `aria-pressed` |
 | Tombol hamburger | `components/SiteHeader.tsx` | `border border-ink px-2.5 py-1 text-xs font-bold uppercase`, hover `bg-ink hover:text-white` |
 
 Aturan turunan: CTA memakai huruf kapital (`uppercase`) + `tracking-wider` +
@@ -400,10 +342,11 @@ pola yang bisa dipasang kembali.
 | Breakpoint yang dipakai | `sm` 640, `md` 768, `lg` 1024 (Tailwind bawaan) |
 | Terbaru di beranda | `lg:grid-cols-[7fr_5fr]`: satu cerita besar, satu sedang, tiga judul |
 | Discover di beranda | `grid-cols-2` (6 cover) → `lg:grid-cols-4` (8 cover) |
-| Grid `/stories` | `grid-cols-1` → `sm:grid-cols-2` → `lg:grid-cols-4`: 8 kartu `ArticleCard` |
-| Grid Discover `/discover` | Per section grup: `grid-cols-2` → `sm:grid-cols-3` → `lg:grid-cols-4` |
+| Baca `/stories` | `lg:grid-cols-[7fr_5fr]`, lalu `sm:grid-cols-2` → `lg:grid-cols-3`; reel `lg:grid-cols-2` |
+| Discover `/discover` | Dinding `grid-cols-2` → `sm:grid-cols-3` → `lg:grid-cols-5`, cover pertama 2×2 di `lg`; clip memakai utility `rail` |
 | "Baca lagi" pada detail artikel | `grid-cols-1` → `lg:grid-cols-[5fr_4fr_3fr]`: 3 cerita |
-| Grid playlist `/videos` | `grid-cols-1` → `sm:grid-cols-2` → `lg:grid-cols-5` |
+| Tonton `/videos` | Sesi `grid-cols-2` → `lg:grid-cols-3`; playlist sebagai daftar nama |
+| Simak `/bicara-melodi` | Baris `lg:grid-cols-[5fr_7fr]`; season lama `sm:grid-cols-2` |
 | Pembuka artikel | Foto lebar bila artisnya punya episode Bicara; selain itu judul dan crop cover berbagi dua kolom sama lebar |
 | Radius | `0` di mana-mana kecuali tombol Play (`rounded-full`) |
 | Garis | `border` = `1px`, `border-2` untuk pemisah struktural antar-seksi |
@@ -420,7 +363,7 @@ Presisi centering sudah diverifikasi: `main` berada tepat di tengah pada 360/390
 | Token primitif & semantik | blok `@theme` di `app/globals.css` |
 | Pola perilaku (komponen maya) | `@utility` di `app/globals.css` |
 | Wajah huruf | `next/font/google` di `app/layout.tsx` → variable CSS → `@theme` |
-| Komponen nyata | `components/*.tsx` — kartu di `components/ArticleCards.tsx` dan `components/PillarCards.tsx`, baris video di `components/VideoRow.tsx`, modal di `components/VideoModal.tsx`, thumbnail di `components/YoutubeThumb.tsx` |
+| Komponen nyata | `components/*.tsx`: kartu cerita di `StoryCard.tsx` dan `StoryIndex.tsx`, sesi di `SessionPlayer.tsx`, foto episode di `EpisodePhoto.tsx`, modal di `VideoModal.tsx`, thumbnail di `YoutubeThumb.tsx` |
 | Kurasi (cari + chip) | `components/KurasiBrowser.tsx` (komponen klien) |
 | Aset merek | `components/MelodiAlamLockup.tsx` (`MelodiAlamLockup`) → `public/brand/melodi-alam-lockup-black.png` |
 | Primitif gerak | `components/motion/*.tsx` |
@@ -465,16 +408,19 @@ kebutuhan jelas justru menambah permukaan yang harus dijaga.
 |---|---|---|---|
 | 1 | ~~`editorial-paper` dipakai tetapi tidak pernah didefinisikan~~ | — | **Tertutup.** `@utility editorial-paper` sekarang ada di `app/globals.css:138` (latar = token `paper`). Dipakai 2× (`app/(site)/bicara-melodi/page.tsx`, `components/DemoPortal.tsx`) |
 | 2 | ~~Nol selektor `:focus*`~~ | — | **Tertutup.** `:focus-visible` global + 8 pasangan `:focus-within` |
-| 3 | `text-green-400` dipakai 2×, `bg-green-400` 1×, `bg-green-50` 1× | Warna di luar palet. Butuh keputusan merek | **Terbuka** |
+| 3 | `bg-green-50` di `components/DemoPortal.tsx` | Warna di luar palet. Butuh keputusan merek | **Terbuka** |
 | 4 | `#0d0d0d` / `#1b3b2b` masih berupa literal di beberapa nilai arbitrary (`shadow-[4px_4px_0px_#0D0D0D]`, `shadow-[10px_10px_0px_#1B3B2B]`) | Duplikasi token → risiko drift saat token berubah | **Terbuka** |
 | 5 | Target kontras `ACC-001` ≥ 15:1 tidak terpenuhi untuk teks putih di atas `forest` (≈ 12.4:1) | Lolos WCAG AA; PRD perlu disesuaikan atau warna aksen ditinjau | **Terbuka** |
 | 6 | Belum ada pengukuran kontras otomatis maupun uji regresi visual | Klaim kontras di dokumen ini berasal dari nilai warna, bukan pengukuran | **Terbuka** |
-| 7 | `dash-reveal-item`, `dash-reveal-prefix`, `text-outline-ink`, dan `eq-bar` ada di `globals.css` tetapi dipakai **0×** | `DEC-002` belum terpasang di UI; utility tersebut saat ini hanya kebarisan | **Terbuka** — putuskan: pasang atau hapus |
-| 8 | `reveal-section` mulai di `opacity: 0`, jadi isi section (`/stories`, `/discover`) tidak terlihat tanpa JavaScript | Beralih ke SSR-bersih butuh keputusan tersendiri | **Terbuka** — lihat `docs/TEST-STRATEGY.md` `R4` |
+| 7 | ~~Utility tanpa pemakai (`dash-reveal-*`, `text-outline-ink`, `eq-bar`)~~ | — | **Tertutup.** Dihapus 23 Des 2026 |
+| 8 | ~~Isi `/stories` dan `/discover` tidak terlihat tanpa JavaScript~~ | — | **Tertutup** untuk halaman indeks: tidak lagi memakai `reveal-section`. Halaman lain yang memakai `Reveal` masih terpengaruh |
 
 ---
 
 ## Catatan Verifikasi
+
+> Arsip pemeriksaan 21 Oktober 2026, sebelum desain Sampul dan Rubrik. Komponen dan utility
+> yang disebut di sini sebagian sudah dihapus; keadaan sekarang ada di §5.8.
 
 **Diperiksa dengan membaca kode (21 Okt 2026):** `app/globals.css` secara utuh
 (**481 baris — 20 `@utility`, 2 `@keyframes`, 1 blok `@media`**), seluruh
@@ -523,9 +469,8 @@ sebenarnya dari `next/font`; perilaku `hover-reveal-*` di peramban nyata.
 
 1. ~~**`editorial-paper`** — didefinisikan atau dihapus?~~ **Selesai.** Sudah
    didefinisikan sebagai `@utility` dengan latar token `paper`.
-2. **Warna aksen hijau** — apakah `text-green-400` (2×) dan `bg-green-400` (1×)
-   digantikan hijau medallion merek (`#376b30`), atau tetap sebagai hijau
-   fungsional di luar palet?
+2. ~~**Warna aksen hijau** (`text-green-400`, `bg-green-400`)~~ **Selesai.** Komponen yang
+   memakainya sudah dihapus.
 3. **Target kontras `ACC-001`** — apakah ≥ 15:1 berlaku untuk semua pasangan, atau
    hanya tinta-di-atas-kertas? Saat ini tombol `forest` berada di ≈ 12.4:1.
 4. **Aset merek** — `LOGO2/Melodi Alam Logo Only - Color.png` memuat medallion
@@ -539,9 +484,6 @@ sebenarnya dari `next/font`; perilaku `hover-reveal-*` di peramban nyata.
    (medallion + wordmark) di masthead dan kedua blok footer — bukan potongan teks.
    `public/brand/` hanya berisi satu berkas, `melodi-alam-lockup-black.png`; seluruh
    varian recolor dan crop terpisah dihapus.
-6. **Utility tanpa pemakai** — `dash-reveal-item`/`dash-reveal-prefix`
-   (`DEC-002`), `text-outline-ink`, dan `eq-bar` sekarang nol pemakaian. Pasang
-   atau hapus?
-7. **`reveal-section` tanpa JavaScript** — konten `/stories` dan `/discover` mulai
-   di `opacity: 0`. Apakah itu diterima, atau utility-nya diubah agar degrade ke
-   keadaan terlihat?
+6. ~~**Utility tanpa pemakai**~~ **Selesai.** Dihapus 23 Des 2026.
+7. **`reveal-section` tanpa JavaScript** — halaman indeks sudah tidak memakainya. Halaman
+   lain yang memakai `Reveal` masih mulai di `opacity: 0`.

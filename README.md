@@ -136,10 +136,10 @@ Jumlah halaman statis berubah setiap kali rute ditambah atau dihapus; keluaran
 | Route | Isi |
 |---|---|
 | `/` | Sampul satu artis + **Terbaru** + **Melodi Samsara** + **Bicara Melodi** + **Shorts** + **Discover** + **Submit** |
-| `/stories` | Halaman **Stories** — grid 4 kolom, 8 kartu; tanpa filter/pencarian |
+| `/stories` | **Baca**: cerita utama lalu 7 cerita; halaman berikutnya di `/stories/page/<n>` |
 | `/stories/<slug>` | Satu artikel + blok "More {rubrik}" (3 kartu) + kartu sosial 1200×630 |
-| `/bicara-melodi` | Indeks wawancara Season 3 (9 episode) |
-| `/videos` | **Melodi Samsara** — 9 sesi + 5 playlist |
+| `/bicara-melodi` | **Simak**: episode terbaru, Season 3, dan season sebelumnya |
+| `/videos` | **Tonton**: 13 sesi Melodi Samsara, Shorts, dan 5 playlist |
 | `/discover` | **Discover** — 4 section (Fakta & Trivia, Lirik & Kutipan, Rekomendasi & Ulas, Clipper), grid 4 kolom, 55 post feed; pencarian + filter |
 | `/tentang` | Profil, ekosistem, kontak & partnership (statis) |
 | `/submit` | Formulir demo musisi (9 bagian) |

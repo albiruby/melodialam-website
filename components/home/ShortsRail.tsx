@@ -16,7 +16,7 @@ export function ShortsRail() {
       <ul
         tabIndex={0}
         aria-label="Daftar Shorts, geser ke samping"
-        className="grid snap-x scroll-px-[max(clamp(16px,5vw,72px),calc((100vw-1296px)/2))] auto-cols-[46vw] grid-flow-col gap-3 overflow-x-auto px-[max(clamp(16px,5vw,72px),calc((100vw-1296px)/2))] pb-4 [scrollbar-width:thin] sm:auto-cols-[clamp(190px,17.4vw,250px)] sm:gap-4"
+        className="rail"
       >
         {SHORTS.map((short) => (
           <li key={short.id} className="snap-start">

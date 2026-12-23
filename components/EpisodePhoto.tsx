@@ -1,6 +1,12 @@
 import { YoutubeThumb } from "./YoutubeThumb";
 
 /**
+ * Episodes whose lettering starts higher than the template's. The crop zooms in
+ * so it ends above the words.
+ */
+const HIGH_LETTERING = new Set(["iqfqKFS2sQc"]);
+
+/**
  * The photograph inside a Bicara Melodi thumbnail, without its lettering.
  *
  * Every thumbnail in the series uses one template: logos across the top 13%,
@@ -28,7 +34,11 @@ export function EpisodePhoto({
         alt={alt}
         fullFrame
         priority={priority}
-        className="absolute inset-x-0 -top-[27%] h-[200%] w-full max-w-none object-cover object-[35%_50%]"
+        className={`absolute inset-x-0 w-full max-w-none object-cover ${
+          HIGH_LETTERING.has(id)
+            ? "-top-[45%] h-[290%] object-[60%_50%]"
+            : "-top-[27%] h-[200%] object-[35%_50%]"
+        }`}
       />
     </div>
   );

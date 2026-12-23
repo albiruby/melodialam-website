@@ -305,7 +305,7 @@ graph TB
   end
 
   subgraph comp["components/"]
-    cards["ArticleCards · StoryCard · ArticleBody · VideoRow"]
+    cards["StoryCard · StoryIndex · ArticleBody · SessionPlayer"]
     shell["SiteHeader · SiteFooter · ScrollProgress"]
     client["Reveal · VideoModal · WatchLink · YoutubeThumb<br/>KurasiBrowser · DemoPortal"]
     motionc["motion/* (client)"]
@@ -475,9 +475,8 @@ Modul target (RENCANA — lihat §3.2 dan §13.3):
 
 - `getSiteSettings()` (`lib/site-settings.ts:101`) membaca singleton
   `siteSettings` dan jatuh ke konstanta di `lib/site.ts` / `lib/content-fallback.ts`.
-- `cardCurtain` kini **hanya** `articleLabel` + `articleCta` (label kanan atas
-  dan tombol bawah panel hijau). Field `featureLabel` / `featureCta` sudah
-  dihapus dari skema Studio.
+- `cardCurtain` masih dibaca dan masih ada di Studio, tetapi sejak 23 Des 2026 tidak
+  ditampilkan di halaman mana pun: panel hijau pada kartu artikel sudah dihapus.
 - `url` dan `locale` **tidak** ada di CMS: origin harus datang dari environment
   supaya deployment pratinjau menghasilkan canonical yang benar.
 - Angka kanal **tidak** ada di `siteSettings` — angka subscriber/view yang
@@ -597,7 +596,7 @@ sequenceDiagram
   JSON->>TS: import raw (resolveJsonModule)
   TS->>VID: VIDEOS, PLAYLISTS, CHANNEL
   VID->>Page: allVideos() + allPlaylists()
-  Page->>Page: filter venue "Melodi Samsara", slice 9 → VideoRow
+  Page->>Page: filter venue "Melodi Samsara", slice 13 → SessionPlayer
 ```
 
 Detail penting (`TERVERIFIKASI`):
@@ -607,7 +606,8 @@ Detail penting (`TERVERIFIKASI`):
   jelas bila tak ada.
 - Output ditulis dengan `JSON.stringify(payload, null, 2)`.
 - Halaman `/videos` **tidak** pernah mengirim seluruh katalog ke browser: yang
-  dirender adalah sembilan baris `VideoRow` hasil filter server.
+  dirender adalah 13 sesi hasil filter server, dan `SessionPlayer` hanya menerima
+  empat field per sesi.
 
 ### 8.4 Data flow C — pipeline demo (TERVERIFIKASI)
 
@@ -760,12 +760,12 @@ melodi-alam/
 │   │   │                             SiteFooter, <Analytics />
 │   │   ├── page.tsx                  Beranda: Sampul + Terbaru + Samsara + Bicara + Shorts + Discover + Submit
 │   │   ├── not-found.tsx             404
-│   │   ├── stories/page.tsx          /stories — grid 8 ArticleCard
+│   │   ├── stories/page.tsx          /stories — cerita utama + StoryIndex
 │   │   ├── stories/[slug]/page.tsx   /stories/<slug> — detail artikel
 │   │   ├── stories/[slug]/opengraph-image.tsx    1200×630 per artikel
 │   │   ├── stories/[slug]/twitter-image.tsx     1200×630 per artikel
-│   │   ├── bicara-melodi/page.tsx    /bicara-melodi — 9 episode Season 3
-│   │   ├── videos/page.tsx           /videos — Melodi Samsara (9 VideoRow) + 5 playlist
+│   │   ├── bicara-melodi/page.tsx    /bicara-melodi — Season 3 + season lama
+│   │   ├── videos/page.tsx           /videos — 13 sesi, Shorts, 5 playlist
 │   │   ├── discover/page.tsx         /discover — Discover (DiscoverBrowser)
 │   │   ├── tentang/page.tsx          /tentang — profil, ekosistem, kontak
 │   │   ├── submit/page.tsx           /submit — formulir demo
@@ -783,11 +783,10 @@ melodi-alam/
 │   ├── globals.css                   Tailwind v4 @theme + @utility + @source not
 │   └── icon.png / apple-icon.png / favicon.ico   (generated, MOD-012)
 ├── components/
-│   ├── ArticleCards.tsx              ArticleCard (server)
+│   ├── StoryIndex.tsx                Susunan cerita Baca + StoryPager (server)
 │   ├── home/                         Cover, LatestStories, SamsaraSessions, BicaraEpisodes, ShortsRail, DiscoverWall, SubmitCTA
 │   ├── ArticleBody.tsx               PortableText + paragraf statis (server)
 │   ├── StoryCard.tsx                 kartu dan judul cerita (server)
-│   ├── VideoRow.tsx                  Baris sesi (server)
 │   ├── SiteFooter.tsx · MelodiAlamLockup.tsx   (server)
 │   ├── SessionPlayer.tsx             pemutar sesi di tempat (client)
 │   ├── SiteHeader.tsx · ScrollProgress.tsx   (client)
@@ -1018,16 +1017,15 @@ Berkas yang **dibaca langsung** untuk dokumen ini (semua di
 - `app/(site)/page.tsx` — sampul satu artis, Terbaru, Melodi Samsara, Bicara Melodi,
   Shorts, Discover, Submit; `selectHomeContent()` memilih isinya dari `latestStories(8)`,
   `allVideos()`, `allInterviews()`, `allPillarPosts()`.
-- `app/(site)/stories/page.tsx` — `latestStories(8)`, grid 4 kolom,
-  `titleFirst={i % 2 === 1}`, `cardCurtain.articleLabel/articleCta`.
+- `app/(site)/stories/page.tsx` — `storyPage(1)`, cerita utama, `StoryIndex`, `StoryPager`.
 - `app/(site)/stories/[slug]/page.tsx` — `generateStaticParams`, `instant = false`,
   `generateMetadata`, JSON-LD Article + Breadcrumb, cover 4:5 `max-w-md`,
   `ArticleBody`, blok "More" 3 kartu.
 - `app/(site)/stories/[slug]/opengraph-image.tsx` — `ImageResponse` 1200×630.
-- `app/(site)/videos/page.tsx` — `SAMSARA_PREVIEW = 9`, `VideoRow`,
-  `getVideosPageCopy()`, 5 playlist, `<VideoModal />`.
-- `app/(site)/bicara-melodi/page.tsx` — `allInterviews()`, `videoById`,
-  `YoutubeThumb` 160 px, `WatchButton` + `VideoModal`.
+- `app/(site)/videos/page.tsx` — `SESSION_COUNT = 13`, `SessionPlayer`, `ShortsRail`,
+  `getVideosPageCopy()`, 5 playlist.
+- `app/(site)/bicara-melodi/page.tsx` — `allInterviews()`, `videoById`, `episodeCode()`,
+  `EpisodePhoto`, `WatchLink` + `VideoModal`.
 - `app/(site)/discover/page.tsx` — `allPillarPosts()` → `DiscoverBrowser`.
 - `app/(site)/tentang/page.tsx` — 3 blok, kontak, kanal resmi, tautan RSS.
 - `app/(site)/submit/page.tsx` — `DemoPortal`.
@@ -1046,13 +1044,11 @@ Berkas yang **dibaca langsung** untuk dokumen ini (semua di
 - `app/api/demo-audio/route.ts` — `handleUpload`, `DEMO_AUDIO_TYPES`,
   `DEMO_AUDIO_MAX_BYTES`, `400` tanpa token.
 - `app/api/revalidate/route.ts` — 6 tag, `timingSafeEqual`, `500`/`401`/`200`.
-- `app/globals.css` — `@source not` ×3, `@theme`, seluruh `@utility`, pasangan
-  `:focus-within` (terbukti: `text-outline-muted`, `editorial-img`,
-  `hover-reveal-curtain`, `hover-reveal-tag`, `corner-frame`,
-  `dash-reveal-prefix`, `video-action-reveal`), blok `prefers-reduced-motion`.
+- `app/globals.css` — `@source not` ×3, `@theme`, seluruh `@utility`,
+  `:focus-visible` global, dan blok `prefers-reduced-motion`.
 - `components/*` — client: SiteHeader, ScrollProgress, Reveal, VideoModal,
   WatchLink, YoutubeThumb, KurasiBrowser, DemoPortal, motion/MotionRoot,
-  motion/RevealText, motion/CountUp. Server: StoryCard, VideoRow, SiteFooter,
+  motion/RevealText, motion/CountUp. Server: StoryCard, StoryIndex, SiteFooter,
   MelodiAlamLockup.
 - `lib/*` — articles, content, taxonomy, sanity, sanity-server, sanity-preview,
   sanity-project, pillars, pillars-shared, videos, videos-page, interviews,

@@ -15,18 +15,18 @@ export const metadata = pageMetadata({
 
 const PILLARS = [
   {
-    title: "Stories",
+    title: "Baca",
     note: "Jurnalisme musik",
     body: "Esai skena, liputan panggung, catatan wawancara, dan rekomendasi yang ditulis redaksi — sumbernya post feed @melodi.alam.",
     href: "/stories",
-    cta: "Baca Stories",
+    cta: "Baca cerita",
   },
   {
-    title: "Watch",
+    title: "Tonton",
     note: "Sesi panggung",
     body: "Melodi Samsara di Bogor dan Melodi Taman di luar ruang, plus obrolan panjang Bicara Melodi bersama musisi Indonesia.",
     href: "/videos",
-    cta: "Lihat Videos",
+    cta: "Tonton sesi",
   },
   {
     title: "Discover",

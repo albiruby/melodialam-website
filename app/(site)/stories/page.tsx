@@ -1,47 +1,73 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Reveal } from "@/components/motion/Reveal";
-import { StoriesGrid } from "@/components/StoriesGrid";
+import { ArtistTitle } from "@/components/ArtistTitle";
+import { StoryMeta } from "@/components/StoryCard";
+import { StoryIndex, StoryPager } from "@/components/StoryIndex";
+import { artistNames } from "@/lib/artist-match";
+import { allInterviews } from "@/lib/interviews";
 import { pageMetadata } from "@/lib/page-metadata";
-import { getSiteSettings } from "@/lib/site-settings";
 import { storyPage } from "@/lib/story-pages";
+import { allVideos } from "@/lib/videos";
 
 export const metadata = pageMetadata({
-  title: "Stories",
+  title: "Baca",
   description:
     "Catatan redaksi Melodi Alam: esai skena musik, rekomendasi melodi, catatan wawancara Bicara Melodi, dan liputan panggung.",
   path: "/stories",
   image: "/og-stories.png",
 });
 
+/** Baca: the newest story opens the page, the rest follow by shape. */
 export default async function StoriesPage() {
-  const [{ articles, pages }, settings] = await Promise.all([storyPage(1), getSiteSettings()]);
+  const [{ articles, pages }, videos, interviews] = await Promise.all([
+    storyPage(1),
+    allVideos(),
+    allInterviews(),
+  ]);
+  const artists = artistNames(videos, interviews);
+  const [lead, ...rest] = articles;
 
   return (
-    <Reveal>
-      <h1 className="pb-4 text-4xl tracking-tight sm:text-5xl">Stories</h1>
-
-      <StoriesGrid articles={articles} settings={settings} />
-
-      {pages > 1 ? (
-        <div className="flex items-center justify-end border-b border-ink py-3 font-sans text-[11px] uppercase tracking-wider">
-          <Link
-            href="/stories/page/2"
-            className="nav-link-anim inline-flex min-h-9 items-center py-2 font-bold text-ink transition-colors hover:text-forest"
-          >
-            Halaman 2 →
-          </Link>
+    <div className="full-bleed">
+      <header className="bg-forest text-white">
+        <div className="page-shell grid items-end gap-x-[5vw] gap-y-4 pt-8 pb-7 lg:grid-cols-[7fr_5fr] lg:pt-12 lg:pb-10">
+          <h1 className="-ml-[0.04em] font-display text-[clamp(5rem,17vw,15rem)] leading-[0.8] font-black tracking-[-0.05em]">
+            Baca
+          </h1>
+          <p className="max-w-[28em] font-serif text-[1.1875rem] leading-[1.45] lg:text-[1.3125rem]">
+            Esai skena, liputan panggung, catatan wawancara, dan rekomendasi dari meja redaksi
+            Melodi Alam.
+          </p>
         </div>
-      ) : null}
 
-      {/* ---------- Dari Feed → Discover ---------- */}
-      <div className="flex justify-end pt-4 font-sans text-xs text-neutral-600">
-        <Link
-          href="/discover"
-          className="nav-link-anim font-bold uppercase tracking-wider text-ink transition-colors hover:text-forest"
-        >
-          Discover
-        </Link>
-      </div>
-    </Reveal>
+        {lead ? (
+          <Link href={`/stories/${lead.slug}`} className="group block lg:grid lg:grid-cols-[7fr_5fr]">
+            <div className="relative aspect-[3/2] overflow-hidden bg-neutral-800 lg:aspect-auto lg:min-h-[min(38vw,600px)]">
+              <Image
+                src={lead.leadImage ?? lead.image}
+                alt=""
+                fill
+                preload
+                fetchPriority="high"
+                sizes="(min-width: 1024px) 58vw, 100vw"
+                className="object-cover object-top"
+              />
+            </div>
+            <div className="flex flex-col justify-end px-[clamp(16px,5vw,72px)] pt-6 pb-9 lg:py-11 lg:pr-[max(clamp(16px,5vw,72px),calc((100vw-1296px)/2))] lg:pl-11">
+              <h2 className="font-display text-[clamp(2rem,3.7vw,3.5rem)] leading-[1.05] tracking-[-0.03em] text-balance decoration-2 underline-offset-8 group-hover:underline">
+                <ArtistTitle title={lead.title} artists={artists} />
+              </h2>
+              <p className="mt-4 max-w-[30em] font-serif text-[1.1875rem] leading-[1.45]">
+                {lead.excerpt}
+              </p>
+              <StoryMeta article={lead} showRubric tone="light" />
+            </div>
+          </Link>
+        ) : null}
+      </header>
+
+      <StoryIndex articles={rest} artists={artists} />
+      <StoryPager page={1} pages={pages} />
+    </div>
   );
 }
